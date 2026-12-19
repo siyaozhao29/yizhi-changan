@@ -319,7 +319,7 @@ body:has(dialog[open]) .slide-dock {
     radial-gradient(52% 62% at 17% 82%, rgba(var(--gold-rgb), .12), transparent 70%),
     linear-gradient(135deg, #0b1c17 0%, #122a23 57%, #091712 100%);
   color: var(--cream);
-  transition: opacity .32s var(--ease), visibility .32s;
+  transition: opacity .62s var(--ease), visibility .62s;
 }
 .slide-curtain::before {
   content: "卷";
@@ -356,7 +356,7 @@ body:has(dialog[open]) .slide-dock {
   text-align: center;
   opacity: 0;
   transform: translateY(28px) scale(.985);
-  transition: opacity .45s var(--ease) .08s, transform .62s cubic-bezier(.16, .68, .2, 1) .08s;
+  transition: opacity .56s var(--ease) .14s, transform .82s cubic-bezier(.16, .68, .2, 1) .14s;
 }
 .slide-curtain.is-visible .slide-curtain__inner {
   opacity: 1;
@@ -400,17 +400,48 @@ body:has(dialog[open]) .slide-dock {
   height: 1px;
   margin-top: 6px;
   background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
-  transition: width .7s cubic-bezier(.2, .7, .2, 1) .22s;
+  transition: width .86s cubic-bezier(.2, .7, .2, 1) .3s;
 }
 .slide-curtain.is-visible .slide-curtain__rule { width: 180px; }
 
 .slide-chapter-enter > .container {
-  animation: chapterSlideIn 1.02s cubic-bezier(.16, .68, .2, 1) both;
+  animation: chapterSlideIn 1.14s cubic-bezier(.16, .68, .2, 1) both;
 }
 @keyframes chapterSlideIn {
   0% { opacity: .2; transform: translate3d(var(--chapter-shift, 48px), 20px, 0); }
   48% { opacity: 1; }
   100% { opacity: 1; transform: none; }
+}
+
+/* A quiet confirmation when a chapter restores the reader's last position. */
+.slide-note {
+  position: fixed;
+  left: 50%;
+  bottom: 94px;
+  z-index: 95;
+  max-width: calc(100vw - 32px);
+  padding: 7px 16px;
+  border: 1px solid rgba(var(--gold-rgb), .24);
+  border-radius: 999px;
+  background: rgba(8, 23, 19, .84);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .22), inset 0 1px rgba(255, 255, 255, .1);
+  color: var(--gold-light);
+  font-family: var(--serif);
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: .14em;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity .36s var(--ease), transform .36s cubic-bezier(.16, .68, .2, 1);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+.slide-note.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 /* ---------------------------------------------------------
@@ -1149,6 +1180,7 @@ body:has(dialog[open]) .slide-dock {
   .slide-dock__sub { display: none; }
   .slide-dock__pct { font-size: 9.5px; }
   .slide-dock__range { height: 11px; margin-top: 1px; }
+  .slide-note { bottom: 76px; padding: 6px 13px; font-size: 11px; }
   body.slide-ready .site-footer { padding-bottom: 112px; }
   .slide-curtain::after { inset: 10px; }
   .slide-curtain__inner { gap: 10px; }

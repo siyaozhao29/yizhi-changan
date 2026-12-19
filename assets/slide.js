@@ -33,10 +33,23 @@
   let navToken = 0;
   let curtainTimer = 0;
   let cleanupTimer = 0;
-  let activeViewTransition = null;
-  let wheelAccum = 0;
-  let wheelAccumTimer = 0;
-  let wheelQuietUntil = 0;
+  let noteNode = null;
+  let noteTimer = 0;
+  let saveTimer = 0;
+  const positionKey = 'yzca-chapter-positions-v1';
+  let chapterPositions = {};
+
+  try {
+    const savedPositions = JSON.parse(window.localStorage.getItem(positionKey) || 'null');
+    if (savedPositions && typeof savedPositions === 'object') {
+      chapters.forEach((chapter) => {
+        const value = Number(savedPositions[chapter.id]);
+        if (Number.isFinite(value) && value >= 0) chapterPositions[chapter.id] = value;
+      });
+    }
+  } catch (error) {
+    chapterPositions = {};
+  }
 
   /* ---------- controls markup ---------- */
 
@@ -97,6 +110,38 @@
     return index;
   }
 
+  function chapterLimit(index) {
+    return Math.max(0, chapters[index].el.offsetHeight - window.innerHeight);
+  }
+
+  function currentChapterOffset(index = currentIndex) {
+    const chapter = chapters[index];
+    if (!chapter) return 0;
+    const value = Math.round(window.scrollY - docTop(chapter.el));
+    return Math.max(0, Math.min(chapterLimit(index), value));
+  }
+
+  function savedOffset(index) {
+    const chapter = chapters[index];
+    if (!chapter) return 0;
+    const value = Number(chapterPositions[chapter.id] || 0);
+    return Math.max(0, Math.min(chapterLimit(index), Number.isFinite(value) ? Math.round(value) : 0));
+  }
+
+  function persistPositions() {
+    try {
+      window.localStorage.setItem(positionKey, JSON.stringify(chapterPositions));
+    } catch (error) { /* private mode or storage disabled */ }
+  }
+
+  function rememberOffset(index = currentIndex) {
+    const chapter = chapters[index];
+    if (!chapter || window.scrollY < docTop(chapter.el) - 2) return;
+    chapterPositions[chapter.id] = currentChapterOffset(index);
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(persistPositions, 160);
+  }
+
   function setLabels(index) {
     const chapter = chapters[index];
     if (!chapter) return;
@@ -128,7 +173,26 @@
     updateScrollUI();
     if (lockedIndex !== null) return;
     const next = chapterIndexAtScroll();
-    if (next !== currentIndex) setActive(next);
+    if (next !== currentIndex) {
+      rememberOffset(currentIndex);
+      setActive(next);
+    }
+    rememberOffset(currentIndex);
+  }
+
+  function showSlideNote(message) {
+    if (!noteNode) {
+      noteNode = document.createElement('div');
+      noteNode.className = 'slide-note';
+      noteNode.setAttribute('role', 'status');
+      document.body.appendChild(noteNode);
+    }
+    noteNode.textContent = message;
+    noteNode.classList.remove('is-visible');
+    void noteNode.offsetWidth;
+    noteNode.classList.add('is-visible');
+    window.clearTimeout(noteTimer);
+    noteTimer = window.setTimeout(() => noteNode.classList.remove('is-visible'), 2800);
   }
 
   let scrollFrame = 0;
@@ -161,7 +225,7 @@
       element.classList.remove('slide-chapter-enter');
       element.style.removeProperty('--chapter-shift');
       cleanupTimer = 0;
-    }, 1060);
+    }, 1200);
   }
 
   function showCurtain(chapter, index) {
@@ -177,10 +241,10 @@
     document.body.classList.remove('slide-traveling');
   }
 
-  function finishTravel(token, index) {
+  function finishTravel(token, index, targetOffset = 0) {
     if (token !== navToken) return;
     const chapter = chapters[index];
-    window.scrollTo({ top: docTop(chapter.el), behavior: 'instant' });
+    window.scrollTo({ top: docTop(chapter.el) + targetOffset, behavior: 'instant' });
     lockedIndex = index;
     setActive(index);
     window.requestAnimationFrame(() => {
@@ -191,82 +255,49 @@
         hideCurtain();
         lockedIndex = null;
         syncFromScroll();
+        if (targetOffset > 0) showSlideNote('已回到上次停留处');
       });
     });
   }
 
   let navDirection = 1;
-  function startViewTransition(index, direction) {
-    if (typeof document.startViewTransition !== 'function' || reduced.matches) return false;
-    navToken += 1;
-    const token = navToken;
-    clearCurtainTimers();
-    hideCurtain();
-    navDirection = direction;
-    lockedIndex = index;
-    document.documentElement.dataset.chapterTurn = direction < 0 ? 'prev' : 'next';
-    document.body.classList.add('slide-vt-running');
-    let transition;
-    try {
-      transition = document.startViewTransition(() => {
-        window.scrollTo({ top: docTop(chapters[index].el), behavior: 'instant' });
-        const target = chapters[index].el;
-        target.querySelectorAll('.reveal').forEach((node) => node.classList.add('is-in'));
-        setActive(index);
-      });
-    } catch (error) {
-      document.body.classList.remove('slide-vt-running');
-      document.documentElement.removeAttribute('data-chapter-turn');
-      lockedIndex = null;
-      return false;
-    }
-    activeViewTransition = transition;
-    Promise.resolve(transition.finished).catch(() => {}).finally(() => {
-      if (token !== navToken) return;
-      document.body.classList.remove('slide-vt-running');
-      document.documentElement.removeAttribute('data-chapter-turn');
-      activeViewTransition = null;
-      lockedIndex = null;
-      syncFromScroll();
-    });
-    return true;
-  }
 
   function goToChapter(index, options = {}) {
     if (index < 0 || index >= total) return;
-    if (document.body.classList.contains('slide-vt-running')) return;
+    if (noteNode) {
+      noteNode.classList.remove('is-visible');
+      window.clearTimeout(noteTimer);
+    }
+    const fromIndex = currentIndex;
+    rememberOffset(fromIndex);
+    const targetOffset = index === fromIndex ? 0 : savedOffset(index);
     if (options.push) {
       try {
         window.history.pushState({ chapter: chapters[index].id }, '', '#' + chapters[index].id);
       } catch (error) { /* history is a progressive nicety */ }
     }
-    wheelQuietUntil = window.performance.now() + 1200;
     const reduce = reduced.matches;
-    if (reduce) {
-      window.scrollTo({ top: docTop(chapters[index].el), behavior: 'instant' });
-      lockedIndex = null;
-      setActive(index);
-      hideCurtain();
-      return;
-    }
-    if (startViewTransition(index, index >= currentIndex ? 1 : -1)) return;
     navToken += 1;
     const token = navToken;
     clearCurtainTimers();
-    navDirection = index >= currentIndex ? 1 : -1;
+    navDirection = index >= fromIndex ? 1 : -1;
     lockedIndex = index;
+    if (reduce) {
+      window.scrollTo({ top: docTop(chapters[index].el) + targetOffset, behavior: 'instant' });
+      lockedIndex = null;
+      setActive(index);
+      hideCurtain();
+      if (targetOffset > 0) showSlideNote('已回到上次停留处');
+      return;
+    }
     showCurtain(chapters[index], index);
     setActive(index);
     curtainTimer = window.setTimeout(() => {
-      finishTravel(token, index);
-    }, 420);
+      finishTravel(token, index, targetOffset);
+    }, 760);
   }
 
   function cancelTravel() {
-    if (activeViewTransition && typeof activeViewTransition.skipTransition === 'function') {
-      activeViewTransition.skipTransition();
-    }
-    activeViewTransition = null;
     navToken += 1;
     clearCurtainTimers();
     lockedIndex = null;
@@ -323,51 +354,11 @@
     goToChapter(index, { push: true });
   });
 
-  /* The wheel becomes a page-turn gesture only at a chapter edge. Inside a
-     chapter (and inside its own scrollers) it behaves exactly like normal
-     browsing. Tiny wheel accumulation keeps trackpad inertia from turning
-     several chapters at once. */
-  function inNestedScroller(target, deltaY) {
-    let node = target instanceof Element ? target : null;
-    while (node && node !== document.body && node !== document.documentElement) {
-      const style = window.getComputedStyle(node);
-      if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 2) {
-        if (deltaY > 0 ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 1) return true;
-      }
-      node = node.parentElement;
-    }
-    return false;
-  }
-
+  /* Scrolling is native again. Chapters no longer jump by themselves at an
+     edge: you only leave a chapter by actually scrolling into the next one.
+     The curtain is reserved for explicit jumps (nav, dock, PageUp/PageDown). */
   window.addEventListener('wheel', (event) => {
-    if (event.ctrlKey || event.shiftKey) return;
-    const traveling = document.body.classList.contains('slide-traveling') || document.body.classList.contains('slide-vt-running');
-    if (traveling) { event.preventDefault(); return; }
-    if (reduced.matches) return;
-    if (window.performance.now() < wheelQuietUntil) { event.preventDefault(); return; }
-    if (document.body.classList.contains('menu-open') || document.querySelector('dialog[open]')) return;
-    const target = event.target instanceof Element ? event.target : null;
-    if (target && target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    const direction = event.deltaY > 0 ? 1 : event.deltaY < 0 ? -1 : 0;
-    if (!direction) return;
-    if (target && inNestedScroller(target, event.deltaY)) return;
-    const index = currentIndex;
-    const chapter = chapters[index];
-    if (!chapter) return;
-    const rect = chapter.el.getBoundingClientRect();
-    const atEnd = direction > 0 && index < total - 1 && rect.bottom <= window.innerHeight + 6;
-    const atStart = direction < 0 && index > 0 && window.scrollY <= docTop(chapter.el) + 4;
-    if (!atEnd && !atStart) { wheelAccum = 0; return; }
-    event.preventDefault();
-    if (Math.sign(wheelAccum) !== direction) wheelAccum = 0;
-    wheelAccum += Math.min(Math.abs(event.deltaY), 120);
-    window.clearTimeout(wheelAccumTimer);
-    wheelAccumTimer = window.setTimeout(() => { wheelAccum = 0; }, 180);
-    if (wheelAccum >= 34) {
-      wheelAccum = 0;
-      window.clearTimeout(wheelAccumTimer);
-      goToChapter(index + direction, { push: true });
-    }
+    if (document.body.classList.contains('slide-traveling')) event.preventDefault();
   }, { passive: false });
   window.addEventListener('touchmove', (event) => {
     if (document.body.classList.contains('slide-traveling')) event.preventDefault();
@@ -376,7 +367,7 @@
     if (event.key === 'Escape' && document.body.classList.contains('slide-traveling')) cancelTravel();
     if (event.key === 'PageDown' || event.key === 'PageUp') {
       event.preventDefault();
-      if (document.body.classList.contains('slide-traveling') || document.body.classList.contains('slide-vt-running')) return;
+      if (document.body.classList.contains('slide-traveling')) return;
       goToChapter(Math.max(0, Math.min(total - 1, currentIndex + (event.key === 'PageDown' ? 1 : -1))), { push: true });
     }
   });
@@ -387,6 +378,8 @@
     if (index >= 0) goToChapter(index, { push: false });
     else syncFromScroll();
   });
+
+  window.addEventListener('pagehide', persistPositions);
 
   setActive(chapterIndexAtScroll());
   updateScrollUI();
