@@ -27,18 +27,18 @@
     easy: {
       label: '从容', hearts: 5, heal: 2,
       speedBase: 238, speedStep: 4,
-      gravity: 1520, jumpV: 655, jump2: 595,
+      gravity: 1180, jumpV: 720, jump2: 640,
       invuln: 1.85, slowTime: 1.25, slowFactor: .58,
-      hitLeft: 20, hitRight: 30, clearance: 14,
-      sealX: 38, sealY: 68
+      hitLeft: 15, hitRight: 24, clearance: 24,
+      sealX: 38, sealY: 150
     },
     hard: {
       label: '按程', hearts: 3, heal: 1,
       speedBase: 300, speedStep: 6,
-      gravity: 1650, jumpV: 620, jump2: 555,
+      gravity: 1400, jumpV: 680, jump2: 600,
       invuln: 1.15, slowTime: 0, slowFactor: 1,
-      hitLeft: 28, hitRight: 38, clearance: 8,
-      sealX: 32, sealY: 62
+      hitLeft: 24, hitRight: 34, clearance: 12,
+      sealX: 32, sealY: 115
     }
   };
   const MODE_ORDER = ['easy', 'hard'];
