@@ -30,8 +30,10 @@
   };
   const citeChips = (ids) => (ids || []).map((id) => citeChip(id)).join('');
 
-  /* A light-weight page-turn: the new content is in the DOM immediately;
-     this only layers a short 3-D settling motion and a paper sweep on top. */
+  /* A page turn: the new content is in the DOM immediately;
+     this only layers a directional slide, a 3-D settle and a paper sweep on top.
+     The duration is mirrored by turnPage()'s cleanup timer. */
+  const TURN_MS = 1000;
   const turnTimeline = new WeakMap();
   function turnPage(element, direction = 1) {
     if (!element || prefersReduced) return;
@@ -53,8 +55,40 @@
       element.classList.remove('is-turning');
       if (sweep.parentNode) sweep.remove();
       turnTimeline.delete(element);
-    }, 790);
+    }, TURN_MS);
     turnTimeline.set(element, { timer, sweep });
+  }
+
+  /* Reliable in-page placement. offsetTop sums are not affected by a running
+     transform animation; getBoundingClientRect() is. We also wait two frames
+     so newly rendered content has its final height before we read it. */
+  function documentTop(node) {
+    let y = 0;
+    let current = node;
+    while (current) {
+      y += current.offsetTop;
+      current = current.offsetParent;
+    }
+    return y;
+  }
+
+  let placementFrame = 0;
+  function placeElement(element, options = {}) {
+    if (!element) return;
+    const offset = (header ? header.offsetHeight : 70) + 18;
+    const top = Math.max(0, documentTop(element) - offset);
+    const behavior = prefersReduced || options.instant ? 'instant' : 'smooth';
+    window.scrollTo({ top, behavior });
+  }
+  function placeAfterRender(element, options = {}) {
+    if (!element) return;
+    window.cancelAnimationFrame(placementFrame);
+    placementFrame = window.requestAnimationFrame(() => {
+      placementFrame = window.requestAnimationFrame(() => placeElement(element, options));
+    });
+  }
+  function isNarrow(maxWidth = 860) {
+    return !window.matchMedia || window.matchMedia('(max-width: ' + maxWidth + 'px)').matches;
   }
 
   /* ---------------------------------------------------------
@@ -644,7 +678,8 @@
   let careerGeom = null;
   const careerEls = {
     map: $('#careerMap'), nowPlace: $('#careerNowPlace'), nowModern: $('#careerNowModern'),
-    nowYear: $('#careerNowYear'), detail: $('#careerDetail'), timeline: $('#careerTimeline')
+    nowYear: $('#careerNowYear'), detail: $('#careerDetail'), timeline: $('#careerTimeline'),
+    scrub: $('#careerRange'), scrubValue: $('#careerScrubValue')
   };
 
   function buildCareerMap() {
@@ -729,7 +764,7 @@
       '</div></div>';
   }
 
-  function renderCareerDetail(direction = 0) {
+  function renderCareerDetail(direction = 0, animate = true) {
     if (!careerEls.detail) return;
     const event = careerEvents[careerIndex];
     careerEls.detail.classList.remove('is-refresh');
@@ -737,9 +772,9 @@
     void careerEls.detail.offsetWidth;
     careerEls.detail.dataset.index = String(careerIndex + 1).padStart(2, '0');
     careerEls.detail.innerHTML = careerDetailMarkup(event);
-    careerEls.detail.classList.add('is-refresh');
+    if (animate) careerEls.detail.classList.add('is-refresh');
     if (direction) turnPage(careerEls.detail, direction);
-    window.setTimeout(() => careerEls.detail.classList.remove('is-refresh'), 720);
+    if (animate) window.setTimeout(() => careerEls.detail.classList.remove('is-refresh'), 720);
   }
 
   function setCareerIndex(index, options = {}) {
@@ -747,7 +782,8 @@
     const previousIndex = careerIndex;
     const nextIndex = ((index % n) + n) % n;
     let direction = Number(options.direction) || 0;
-    if (!direction && !options.initial && nextIndex !== previousIndex) {
+    const animate = options.animate !== false && !options.initial;
+    if (!direction && animate && nextIndex !== previousIndex) {
       direction = index > previousIndex || (previousIndex === n - 1 && nextIndex === 0) ? 1 : -1;
     }
     careerIndex = nextIndex;
@@ -756,14 +792,15 @@
     if (careerEls.nowPlace) careerEls.nowPlace.textContent = place ? place.name : event.placeName;
     if (careerEls.nowModern) careerEls.nowModern.textContent = place ? (place.modern || '') : '';
     if (careerEls.nowYear) careerEls.nowYear.textContent = event.year;
+    if (careerEls.scrub) {
+      careerEls.scrub.value = String(careerIndex);
+      careerEls.scrub.setAttribute('aria-valuetext', event.year + '，' + event.title);
+    }
+    if (careerEls.scrubValue) careerEls.scrubValue.textContent = event.year + ' · ' + event.title;
     updateCareerMap();
     updateCareerTimeline();
-    renderCareerDetail(direction);
-    if (options.scroll && window.matchMedia && window.matchMedia('(max-width: 1000px)').matches) {
-      const detailTop = careerEls.detail.getBoundingClientRect().top + window.scrollY -
-        ((header ? header.offsetHeight : 0) + 16);
-      window.scrollTo({ top: detailTop, behavior: prefersReduced ? 'auto' : 'smooth' });
-    }
+    renderCareerDetail(direction, animate);
+    if (options.scroll) placeAfterRender(careerEls.detail);
   }
 
   function initCareer() {
@@ -776,8 +813,11 @@
       setCareerIndex(Number(btn.dataset.careerIndex), { scroll: true });
     });
     careerEls.detail.addEventListener('click', (event) => {
-      if (event.target.closest('#careerPrev')) setCareerIndex(careerIndex - 1);
-      else if (event.target.closest('#careerNext')) setCareerIndex(careerIndex + 1);
+      if (event.target.closest('#careerPrev')) setCareerIndex(careerIndex - 1, { scroll: true });
+      else if (event.target.closest('#careerNext')) setCareerIndex(careerIndex + 1, { scroll: true });
+    });
+    if (careerEls.scrub) careerEls.scrub.addEventListener('input', () => {
+      setCareerIndex(Number(careerEls.scrub.value), { animate: false });
     });
     setCareerIndex(0);
   }
@@ -850,6 +890,7 @@
 
   function renderLexAll(options = {}) {
     if (!lexEls.list || !lexEls.detail) return;
+    const listScroll = lexEls.list.scrollTop;
     const results = D.glossary.filter(lexMatches);
     if (!results.some((item) => item.id === lexState.selectedId)) {
       lexState.selectedId = results[0] ? results[0].id : null;
@@ -867,12 +908,14 @@
         '<span class="lex-item__arrow" aria-hidden="true">↗</span></button>'
       ).join('')
       : '<p class="no-results" style="padding:26px 6px;text-align:center;color:var(--ink-faint);font-size:13px">没有匹配的词条。</p>';
+    lexEls.list.scrollTop = listScroll;
     const selected = D.glossary.find((item) => item.id === lexState.selectedId) || null;
     renderLexDetail(selected, Number(options.turn) || 0);
     if (options.focusId && lexEls.list) {
       const fresh = $$('.lex-item', lexEls.list).find((btn) => btn.dataset.lexId === options.focusId);
       if (fresh) fresh.focus({ preventScroll: true });
     }
+    if (options.scroll) placeAfterRender(lexEls.detail);
   }
 
   function initLexicon() {
@@ -901,7 +944,7 @@
       const to = ids.indexOf(btn.dataset.lexId);
       const direction = to === from ? 0 : (to > from ? 1 : -1);
       lexState.selectedId = btn.dataset.lexId;
-      renderLexAll({ focusId: btn.dataset.lexId, turn: direction });
+      renderLexAll({ focusId: btn.dataset.lexId, turn: direction, scroll: isNarrow(860) });
     });
     lexEls.detail.addEventListener('click', (event) => {
       if (!event.target.closest('[data-lex-reset]')) return;
@@ -1095,7 +1138,10 @@
     dressState.answered = false;
     dressState.completed = false;
     renderDressQuestion();
-    if (animate) turnPage(dressEls.stage, 1);
+    if (animate) {
+      turnPage(dressEls.stage, 1);
+      placeAfterRender(dressEls.stage);
+    }
   }
 
   function initDress() {
@@ -1110,13 +1156,383 @@
         dressState.index += 1;
         renderDressQuestion();
         turnPage(dressEls.stage, 1);
+        placeAfterRender(dressEls.stage);
       } else {
         showDressResult();
         turnPage(dressEls.stage, 1);
+        placeAfterRender(dressEls.stage);
       }
     });
     if (dressEls.restart) dressEls.restart.addEventListener('click', () => startDressRound(true));
     startDressRound(false);
+  }
+
+  /* A free-play colour rail: same 674 decree, same figure, no scoring. */
+  const paletteEls = {
+    root: $('#paletteLab'), figure: $('#paletteFigure'), swatches: $('#paletteSwatches'),
+    rank: $('#paletteRank'), clue: $('#paletteClue'), range: $('#paletteRange')
+  };
+  const paletteState = { index: 0 };
+
+  function renderPalette(index, turn = 0) {
+    if (!paletteEls.figure || !dressRanks.length) return;
+    const next = Math.max(0, Math.min(dressRanks.length - 1, Number(index) || 0));
+    paletteState.index = next;
+    const rank = dressRanks[next];
+    paletteEls.figure.innerHTML = dressSvgMarkup(rank);
+    if (paletteEls.rank) paletteEls.rank.textContent = rank.label;
+    if (paletteEls.clue) paletteEls.clue.textContent = rank.clue;
+    if (paletteEls.range) {
+      paletteEls.range.value = String(next);
+      paletteEls.range.setAttribute('aria-valuetext', rank.label + '，' + rank.clue);
+    }
+    if (paletteEls.swatches) {
+      $$('.palette__swatch', paletteEls.swatches).forEach((btn, i) => {
+        const active = i === next;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+    if (turn) turnPage(paletteEls.figure, turn);
+  }
+
+  function initPalette() {
+    if (!paletteEls.figure || !paletteEls.swatches || !paletteEls.range) return;
+    paletteEls.swatches.innerHTML = dressRanks.map((rank, index) =>
+      '<button type="button" class="palette__swatch" data-palette-index="' + index +
+      '" aria-pressed="false" aria-label="' + esc(rank.label + '：' + rank.clue) + '" ' +
+      'style="--swatch:' + esc(rank.robe) + '">' +
+      '<span class="palette__swatch-dot" aria-hidden="true"></span>' +
+      '<span>' + esc(rank.label) + '</span></button>'
+    ).join('');
+    paletteEls.swatches.addEventListener('click', (event) => {
+      const btn = event.target.closest('.palette__swatch');
+      if (!btn) return;
+      const next = Number(btn.dataset.paletteIndex);
+      renderPalette(next, next === paletteState.index ? 0 : (next > paletteState.index ? 1 : -1));
+    });
+    paletteEls.range.addEventListener('input', () => {
+      const next = Number(paletteEls.range.value);
+      renderPalette(next, next === paletteState.index ? 0 : (next > paletteState.index ? 1 : -1));
+    });
+    renderPalette(0, 0);
+  }
+
+  /* ---------------------------------------------------------
+     Explore the atlas: nodes, layers, zoom and drag
+     --------------------------------------------------------- */
+  const atlasEls = {
+    root: $('#atlas'), map: $('#atlasMap'), stage: $('#atlasStage'), viewport: $('.atlas-viewport', $('#atlas')),
+    filters: $('#atlasFilters'), list: $('#atlasPlaceList'), listNote: $('#atlasListNote'),
+    kicker: $('#atlasPlaceKicker'), no: $('#atlasPlaceNo'), name: $('#atlasPlaceName'),
+    modern: $('#atlasPlaceModern'), body: $('#atlasPlaceBody'), groups: $('#atlasPlaceGroups'),
+    cites: $('#atlasPlaceCites'), status: $('#atlasStatus'),
+    zoomOut: $('#atlasZoomOut'), zoomIn: $('#atlasZoomIn'), zoomVal: $('#atlasZoomVal'),
+    zoomReset: $('#atlasZoomReset'), hint: $('.atlas-drag-hint', $('#atlas'))
+  };
+  const atlasGroupSets = {
+    all: new Set(D.atlas.map((item) => item.id)),
+    suzhou: new Set((D.route.destinations.find((item) => item.id === 'suzhou') || { route: [] }).route),
+    jiangzhou: new Set((D.route.destinations.find((item) => item.id === 'jiangzhou') || { route: [] }).route),
+    career: new Set(careerEvents.map((event) => event.place))
+  };
+  const atlasState = { mode: 'all', selectedId: D.atlas[0] ? D.atlas[0].id : null, zoom: 1, tx: 0, ty: 0 };
+  const ATLAS_ZOOM_MIN = 1;
+  const ATLAS_ZOOM_MAX = 2.5;
+  const ATLAS_ZOOM_STEP = 0.25;
+  const ATLAS_LABEL_TWEAKS = { shangzhou: { dy: -22 } };
+  let atlasDrag = null;
+
+  function atlasGroupNote(mode) {
+    const group = D.atlasGroups.find((item) => item.id === mode);
+    return group ? group.note : '';
+  }
+
+  function buildAtlasFilters() {
+    if (!atlasEls.filters) return;
+    atlasEls.filters.innerHTML = D.atlasGroups.map((group) =>
+      '<button type="button" class="atlas-layer" data-atlas-mode="' + esc(group.id) +
+      '" aria-pressed="false"><span>' + esc(group.label) + '</span><small>' + esc(group.note) + '</small></button>'
+    ).join('');
+  }
+
+  function buildAtlasMap() {
+    if (!atlasEls.map) return;
+    const routes = D.route.destinations.map((dest) => {
+      const points = dest.route.map((id) => project(D.route.places[id].coord));
+      return '<path class="atlas-route atlas-route--' + esc(dest.id) + '" data-atlas-route="' +
+        esc(dest.id) + '" d="' + pathThrough(points) + '" aria-hidden="true"/>';
+    }).join('');
+    const nodes = D.atlas.map((item) => {
+      const place = D.route.places[item.id];
+      if (!place) return '';
+      const pt = project(place.coord);
+      const x = round1(pt.x);
+      const y = round1(pt.y);
+      const tweak = ATLAS_LABEL_TWEAKS[item.id] || {};
+      const labelX = round1(pt.x + (tweak.dx != null ? tweak.dx : (place.dx || 0)));
+      const labelY = round1(pt.y + (tweak.dy != null ? tweak.dy : (place.dy || 0)));
+      return '<g class="atlas-node" data-atlas-id="' + esc(item.id) + '" role="button" tabindex="0" ' +
+        'aria-pressed="false" aria-label="' + esc(place.name + '，' + (place.modern || '') + '；回车查看') + '">' +
+        '<circle class="atlas-node__aura" cx="' + x + '" cy="' + y + '" r="13" aria-hidden="true"/>' +
+        '<circle class="atlas-node__dot" cx="' + x + '" cy="' + y + '" r="5.2" aria-hidden="true"/>' +
+        '<text class="atlas-node__label" x="' + labelX + '" y="' + labelY + '" text-anchor="' +
+        esc(place.anchor || 'middle') + '" aria-hidden="true">' + esc(place.name) + '</text>' +
+        '<circle class="atlas-node__hit" cx="' + x + '" cy="' + y + '" r="16" aria-hidden="true"/>' +
+        '</g>';
+    }).join('');
+    atlasEls.map.innerHTML =
+      '<title id="atlasMapTitle">可缩放的大唐行程舆图</title>' +
+      '<desc id="atlasMapDesc">一张工作草图：十九处地名按今地经纬落点，用两条示意线串起长安至苏州和长安至江州的路程；可以点选、放大和拖动。</desc>' +
+      mapBackdropMarkup() + routes + nodes;
+  }
+
+  function buildAtlasDirectory() {
+    if (!atlasEls.list) return;
+    atlasEls.list.innerHTML = D.atlas.map((item, index) => {
+      const place = D.route.places[item.id];
+      return '<button type="button" class="atlas-place-btn" data-atlas-place="' + esc(item.id) +
+        '" aria-pressed="false"><span class="atlas-place-btn__no">' + String(index + 1).padStart(2, '0') +
+        '</span><span class="atlas-place-btn__name">' + esc(place ? place.name : item.id) + '</span></button>';
+    }).join('');
+  }
+
+  function atlasMembership(id) {
+    const parts = [];
+    D.route.destinations.forEach((dest) => {
+      const pos = dest.route.indexOf(id);
+      if (pos < 0) return;
+      const where = pos === 0 ? '起点' : pos === dest.route.length - 1 ? '终点' : '第 ' + (pos + 1) + ' 站';
+      parts.push('<span class="atlas-group-chip atlas-group-chip--' + esc(dest.id) + '">' +
+        esc(dest.name + '线 · ' + where) + '</span>');
+    });
+    const stops = careerEvents.filter((event) => event.place === id).length;
+    if (stops) {
+      parts.push('<span class="atlas-group-chip atlas-group-chip--career">仕途足迹 · ' + stops + ' 个停靠点</span>');
+    }
+    return parts.join('');
+  }
+
+  function atlasBaseSize() {
+    if (!atlasEls.map) return { width: 900, height: 520 };
+    const rect = atlasEls.map.getBoundingClientRect();
+    const zoom = Math.max(1, atlasState.zoom);
+    return { width: rect.width / zoom, height: rect.height / zoom };
+  }
+
+  function clampAtlasPan() {
+    const width = atlasEls.viewport ? atlasEls.viewport.clientWidth : 0;
+    const height = atlasEls.viewport ? atlasEls.viewport.clientHeight : 0;
+    const base = atlasBaseSize();
+    const minX = Math.min(0, width - base.width * atlasState.zoom);
+    const minY = Math.min(0, height - base.height * atlasState.zoom);
+    atlasState.tx = Math.min(0, Math.max(minX, atlasState.tx));
+    atlasState.ty = Math.min(0, Math.max(minY, atlasState.ty));
+    if (atlasState.zoom <= ATLAS_ZOOM_MIN + 0.001) {
+      atlasState.zoom = 1;
+      atlasState.tx = 0;
+      atlasState.ty = 0;
+    }
+  }
+
+  function applyAtlasTransform() {
+    if (!atlasEls.map) return;
+    clampAtlasPan();
+    atlasEls.map.style.transform = 'translate3d(' + atlasState.tx.toFixed(2) + 'px,' +
+      atlasState.ty.toFixed(2) + 'px,0) scale(' + atlasState.zoom + ')';
+    const zoomed = atlasState.zoom > ATLAS_ZOOM_MIN + 0.001;
+    if (atlasEls.stage) atlasEls.stage.classList.toggle('is-zoomed', zoomed);
+    if (atlasEls.viewport) atlasEls.viewport.classList.toggle('is-zoomed', zoomed);
+    if (atlasEls.zoomVal) atlasEls.zoomVal.textContent = Math.round(atlasState.zoom * 100) + '%';
+    if (atlasEls.zoomOut) atlasEls.zoomOut.disabled = !zoomed;
+    if (atlasEls.zoomIn) atlasEls.zoomIn.disabled = atlasState.zoom >= ATLAS_ZOOM_MAX - 0.001;
+    if (atlasEls.zoomReset) atlasEls.zoomReset.disabled = !zoomed;
+    if (atlasEls.hint) atlasEls.hint.classList.toggle('is-active', zoomed);
+  }
+
+  function setAtlasZoom(value, anchor) {
+    const oldZoom = atlasState.zoom;
+    const nextZoom = Math.max(ATLAS_ZOOM_MIN, Math.min(ATLAS_ZOOM_MAX, Math.round(value * 100) / 100));
+    if (Math.abs(nextZoom - oldZoom) < 0.001) return;
+    const width = atlasEls.viewport ? atlasEls.viewport.clientWidth : 0;
+    const height = atlasEls.viewport ? atlasEls.viewport.clientHeight : 0;
+    const ax = anchor ? anchor.x : width / 2;
+    const ay = anchor ? anchor.y : height / 2;
+    const scrolled = oldZoom <= ATLAS_ZOOM_MIN + 0.001 && atlasEls.viewport;
+    const scrollLeft = scrolled ? atlasEls.viewport.scrollLeft : 0;
+    const scrollTop = scrolled ? atlasEls.viewport.scrollTop : 0;
+    const contentX = (scrollLeft + ax - atlasState.tx) / oldZoom;
+    const contentY = (scrollTop + ay - atlasState.ty) / oldZoom;
+    atlasState.zoom = nextZoom;
+    if (nextZoom <= ATLAS_ZOOM_MIN + 0.001) {
+      atlasState.tx = 0;
+      atlasState.ty = 0;
+      applyAtlasTransform();
+      if (atlasEls.viewport) {
+        atlasEls.viewport.scrollLeft = Math.max(0, contentX - ax);
+        atlasEls.viewport.scrollTop = Math.max(0, contentY - ay);
+      }
+      return;
+    }
+    atlasState.tx = ax - contentX * nextZoom;
+    atlasState.ty = ay - contentY * nextZoom;
+    if (atlasEls.viewport) {
+      atlasEls.viewport.scrollLeft = 0;
+      atlasEls.viewport.scrollTop = 0;
+    }
+    applyAtlasTransform();
+  }
+
+  function centerAtlasPlace(id) {
+    if (!atlasEls.viewport) return;
+    const place = D.route.places[id];
+    if (!place) return;
+    const pt = project(place.coord);
+    const base = atlasBaseSize();
+    const x = (pt.x / 900) * base.width;
+    const y = (pt.y / 520) * base.height;
+    if (atlasState.zoom <= ATLAS_ZOOM_MIN + 0.001) {
+      const maxLeft = Math.max(0, atlasEls.viewport.scrollWidth - atlasEls.viewport.clientWidth);
+      atlasEls.viewport.scrollTo({
+        left: Math.max(0, Math.min(maxLeft, x - atlasEls.viewport.clientWidth / 2)),
+        top: atlasEls.viewport.scrollTop,
+        behavior: prefersReduced ? 'instant' : 'smooth'
+      });
+      return;
+    }
+    atlasState.tx = atlasEls.viewport.clientWidth / 2 - x * atlasState.zoom;
+    atlasState.ty = atlasEls.viewport.clientHeight / 2 - y * atlasState.zoom;
+    applyAtlasTransform();
+  }
+
+  function selectAtlasPlace(id, options = {}) {
+    const index = D.atlas.findIndex((item) => item.id === id);
+    if (index < 0) return;
+    const item = D.atlas[index];
+    const place = D.route.places[id];
+    if (!place) return;
+    atlasState.selectedId = id;
+    $$('.atlas-node', atlasEls.map).forEach((node) => {
+      const active = node.dataset.atlasId === id;
+      node.classList.toggle('is-selected', active);
+      node.setAttribute('aria-pressed', String(active));
+    });
+    $$('.atlas-place-btn', atlasEls.list).forEach((btn) => {
+      const active = btn.dataset.atlasPlace === id;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    if (atlasEls.kicker) atlasEls.kicker.textContent = item.kicker;
+    if (atlasEls.no) atlasEls.no.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(D.atlas.length).padStart(2, '0');
+    if (atlasEls.name) atlasEls.name.textContent = place.name;
+    if (atlasEls.modern) atlasEls.modern.textContent = place.modern || '';
+    if (atlasEls.body) atlasEls.body.textContent = item.body;
+    if (atlasEls.groups) atlasEls.groups.innerHTML = atlasMembership(id);
+    if (atlasEls.cites) atlasEls.cites.innerHTML = citeChips(item.cites);
+    if (atlasEls.status) {
+      atlasEls.status.textContent = '已选择：' + place.name + '，' + (place.modern || '') + '。' + item.kicker;
+    }
+    if (options.center) centerAtlasPlace(id);
+  }
+
+  function setAtlasMode(mode) {
+    const members = atlasGroupSets[mode];
+    if (!members) return;
+    atlasState.mode = mode;
+    $$('.atlas-layer', atlasEls.filters).forEach((btn) => {
+      const active = btn.dataset.atlasMode === mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    $$('.atlas-node', atlasEls.map).forEach((node) => {
+      node.classList.toggle('is-dim', !members.has(node.dataset.atlasId));
+    });
+    $$('.atlas-place-btn', atlasEls.list).forEach((btn) => {
+      btn.classList.toggle('is-dim', !members.has(btn.dataset.atlasPlace));
+    });
+    $$('.atlas-route', atlasEls.map).forEach((path) => {
+      const routeId = path.dataset.atlasRoute;
+      const dim = mode !== 'all' && (mode === 'career' || mode !== routeId);
+      path.classList.toggle('is-dim', dim);
+    });
+    if (atlasEls.listNote) atlasEls.listNote.textContent = atlasGroupNote(mode);
+    if (!members.has(atlasState.selectedId)) {
+      const first = D.atlas.find((item) => members.has(item.id));
+      if (first) selectAtlasPlace(first.id, { center: false });
+    } else {
+      selectAtlasPlace(atlasState.selectedId, { center: false });
+    }
+  }
+
+  function initAtlas() {
+    if (!atlasEls.map || !atlasEls.viewport || !atlasEls.list || !atlasEls.filters) return;
+    buildAtlasFilters();
+    buildAtlasMap();
+    buildAtlasDirectory();
+    atlasEls.filters.addEventListener('click', (event) => {
+      const btn = event.target.closest('.atlas-layer');
+      if (btn) setAtlasMode(btn.dataset.atlasMode);
+    });
+    atlasEls.map.addEventListener('click', (event) => {
+      const node = event.target.closest('.atlas-node');
+      if (!node) return;
+      if (!atlasGroupSets[atlasState.mode].has(node.dataset.atlasId)) setAtlasMode('all');
+      selectAtlasPlace(node.dataset.atlasId);
+    });
+    atlasEls.map.addEventListener('keydown', (event) => {
+      const node = event.target.closest('.atlas-node');
+      if (!node || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      if (!atlasGroupSets[atlasState.mode].has(node.dataset.atlasId)) setAtlasMode('all');
+      selectAtlasPlace(node.dataset.atlasId);
+    });
+    atlasEls.list.addEventListener('click', (event) => {
+      const btn = event.target.closest('.atlas-place-btn');
+      if (!btn) return;
+      if (!atlasGroupSets[atlasState.mode].has(btn.dataset.atlasPlace)) setAtlasMode('all');
+      selectAtlasPlace(btn.dataset.atlasPlace, { center: true });
+    });
+    if (atlasEls.zoomIn) atlasEls.zoomIn.addEventListener('click', () => setAtlasZoom(atlasState.zoom + ATLAS_ZOOM_STEP));
+    if (atlasEls.zoomOut) atlasEls.zoomOut.addEventListener('click', () => setAtlasZoom(atlasState.zoom - ATLAS_ZOOM_STEP));
+    if (atlasEls.zoomReset) atlasEls.zoomReset.addEventListener('click', () => {
+      atlasState.zoom = 1;
+      atlasState.tx = 0;
+      atlasState.ty = 0;
+      applyAtlasTransform();
+    });
+    atlasEls.viewport.addEventListener('pointerdown', (event) => {
+      if (atlasState.zoom <= ATLAS_ZOOM_MIN + 0.001 || event.button !== 0) return;
+      if (event.target.closest('.atlas-node')) return;
+      atlasDrag = {
+        pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
+        tx: atlasState.tx, ty: atlasState.ty
+      };
+      atlasEls.viewport.setPointerCapture(event.pointerId);
+      atlasEls.viewport.classList.add('is-dragging');
+      if (atlasEls.stage) atlasEls.stage.classList.add('is-dragging');
+    });
+    atlasEls.viewport.addEventListener('pointermove', (event) => {
+      if (!atlasDrag || event.pointerId !== atlasDrag.pointerId) return;
+      atlasState.tx = atlasDrag.tx + event.clientX - atlasDrag.startX;
+      atlasState.ty = atlasDrag.ty + event.clientY - atlasDrag.startY;
+      applyAtlasTransform();
+    });
+    const endAtlasDrag = (event) => {
+      if (!atlasDrag || (event.pointerId !== undefined && event.pointerId !== atlasDrag.pointerId)) return;
+      try {
+        if (atlasEls.viewport.hasPointerCapture(atlasDrag.pointerId)) {
+          atlasEls.viewport.releasePointerCapture(atlasDrag.pointerId);
+        }
+      } catch (error) { /* pointer capture is best-effort */ }
+      atlasDrag = null;
+      atlasEls.viewport.classList.remove('is-dragging');
+      if (atlasEls.stage) atlasEls.stage.classList.remove('is-dragging');
+    };
+    atlasEls.viewport.addEventListener('pointerup', endAtlasDrag);
+    atlasEls.viewport.addEventListener('pointercancel', endAtlasDrag);
+    window.addEventListener('resize', applyAtlasTransform);
+    setAtlasMode('all');
+    applyAtlasTransform();
   }
 
   /* ---------------------------------------------------------
@@ -1182,6 +1598,7 @@
 
   function renderLibraryAll(options = {}) {
     if (!libraryEls.list || !libraryEls.reader) return;
+    const listScroll = libraryEls.list.scrollTop;
     const results = D.library.filter(libraryMatches);
     if (!results.some((item) => item.id === libraryState.selectedId)) {
       libraryState.selectedId = results[0] ? results[0].id : null;
@@ -1200,12 +1617,14 @@
         '<span class="library-item__arrow" aria-hidden="true">↗</span></button>'
       ).join('')
       : '<p class="no-results" style="padding:26px 6px;text-align:center;color:var(--ink-faint);font-size:13px">这几本书里暂时找不到。</p>';
+    libraryEls.list.scrollTop = listScroll;
     const selected = D.library.find((item) => item.id === libraryState.selectedId) || null;
     renderLibraryReader(selected, Number(options.turn) || 0);
     if (options.focusId && libraryEls.list) {
       const fresh = $$('.library-item', libraryEls.list).find((btn) => btn.dataset.libId === options.focusId);
       if (fresh) fresh.focus({ preventScroll: true });
     }
+    if (options.scroll) placeAfterRender(libraryEls.reader);
   }
 
   function initLibrary() {
@@ -1229,7 +1648,7 @@
       const to = ids.indexOf(btn.dataset.libId);
       const direction = to === from ? 0 : (to > from ? 1 : -1);
       libraryState.selectedId = btn.dataset.libId;
-      renderLibraryAll({ focusId: btn.dataset.libId, turn: direction });
+      renderLibraryAll({ focusId: btn.dataset.libId, turn: direction, scroll: isNarrow(860) });
     });
     libraryEls.reader.addEventListener('click', (event) => {
       if (!event.target.closest('[data-lib-reset]')) return;
@@ -1248,7 +1667,11 @@
       const previous = D.library.findIndex((item) => item.id === libraryState.selectedId);
       const next = D.library.findIndex((item) => item.id === pick.id);
       libraryState.selectedId = pick.id;
-      renderLibraryAll({ focusId: pick.id, turn: next < previous ? -1 : 1 });
+      renderLibraryAll({
+        focusId: pick.id,
+        turn: next < previous ? -1 : 1,
+        scroll: isNarrow(860)
+      });
     });
     renderLibraryAll();
   }
@@ -1363,9 +1786,7 @@
 
   function scrollToLongreadReader() {
     if (!longreadEls.reader) return;
-    const top = longreadEls.reader.getBoundingClientRect().top + window.scrollY -
-      ((header ? header.offsetHeight : 0) + 16);
-    window.scrollTo({ top: Math.max(0, top), behavior: prefersReduced ? 'auto' : 'smooth' });
+    placeAfterRender(longreadEls.reader);
   }
 
   function setLongread(id, options = {}) {
@@ -1585,10 +2006,28 @@
     }
   }
 
+  /* Other self-contained widgets (for example the courier game) reuse the
+     same map, citation and placement code, so they cannot drift from it. */
+  window.YZCA_UI = {
+    esc,
+    prefersReduced,
+    citeChips,
+    turnPage,
+    placeElement,
+    documentTop,
+    mapBackdropMarkup,
+    project,
+    pathThrough,
+    selectAtlasPlace,
+    setAtlasMode
+  };
+
   initRoute();
+  initAtlas();
   initCareer();
   initLexicon();
   initDress();
+  initPalette();
   initLongread();
   initTitlelab();
   initLibrary();

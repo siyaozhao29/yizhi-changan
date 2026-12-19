@@ -1451,3 +1451,28 @@
   line-height: 1.95;
 }
 .career-detail.is-refresh .career-insight { animation: detailIn .5s var(--ease) both; animation-delay: .11s; }
+
+/* 驿路章首：两个可点开的互动入口 */
+.route-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: -24px 0 30px;
+  color: var(--gold-light);
+  font-size: 13px;
+  letter-spacing: .08em;
+}
+.route-jumps a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(var(--gold-rgb), .35);
+  color: var(--gold-light);
+  text-decoration: none;
+  transition: color .2s, border-color .2s, gap .2s;
+}
+.route-jumps a:hover { gap: 11px; border-color: var(--gold-light); color: var(--cream); }
+@media (max-width: 700px) {
+  .route-jumps { margin: -10px 0 24px; gap: 6px 18px; font-size: 12px; }
+}

@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="assets/sections.css">
   <link rel="stylesheet" href="assets/longread.css">
   <link rel="stylesheet" href="assets/responsive.css">
+  <link rel="stylesheet" href="assets/slide.css">
+  <link rel="stylesheet" href="assets/courier.css">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -221,8 +223,13 @@
             <p class="kicker kicker--gold">第一问 / 行程</p>
             <h2 id="routeTitle">一道诏令的路程</h2>
           </div>
-          <p class="lede">一纸诏令离了长安，要走多少天？先别急着背一个数字——选个目的地，换一档速度，再对一对古书上的里程。</p>
+          <p class="lede">一纸诏令离了长安，要走多少天？先别急着背一个数字——选个目的地，换一档速度，再对一对古书上的里程；滑到下方，还能拖动舆图、玩一局《一纸通关》。</p>
         </header>
+
+        <div class="route-jumps reveal" aria-label="本章互动入口">
+          <a href="#atlas">舆图实验室 <span aria-hidden="true">↓</span></a>
+          <a href="#courierGame">《一纸通关》 <span aria-hidden="true">↓</span></a>
+        </div>
 
         <div class="route-layout">
           <div class="route-map-panel reveal">
@@ -331,6 +338,129 @@
             </article>
           </div>
         </div>
+
+        <!-- 舆图探索：路线之外，还能自己点、拖、缩放 -->
+        <section class="atlas-section reveal" id="atlas" aria-labelledby="atlasTitle">
+          <div class="atlas-head">
+            <div>
+              <p class="kicker kicker--gold">地图实验 · 点开山河</p>
+              <h3 id="atlasTitle">舆图上，点一站</h3>
+            </div>
+            <p class="atlas-lede">把缩放、拖动都交给你。十九个地点不是十九段百科，而是两条路线与一段仕途的交叉口；点开任一节点，看它凭什么出现在这里。</p>
+          </div>
+
+          <div class="atlas-layers" id="atlasFilters" role="group" aria-label="高亮地图上的地点"></div>
+
+          <div class="atlas-layout">
+            <div class="atlas-stage-wrap">
+              <div class="atlas-stage" id="atlasStage">
+                <div class="atlas-toolbar">
+                  <div class="atlas-zoom" role="group" aria-label="地图缩放">
+                    <button type="button" id="atlasZoomOut" aria-label="缩小地图">−</button>
+                    <span id="atlasZoomVal" aria-live="polite">100%</span>
+                    <button type="button" id="atlasZoomIn" aria-label="放大地图">＋</button>
+                    <button type="button" id="atlasZoomReset">复位</button>
+                  </div>
+                  <span class="atlas-drag-hint">放大后拖动 ‹ ›</span>
+                </div>
+                <div class="atlas-viewport">
+                  <svg class="map map--atlas" id="atlasMap" viewBox="0 0 900 520" role="img" aria-labelledby="atlasMapTitle atlasMapDesc"></svg>
+                </div>
+                <p class="atlas-hint">点圆点选地点 · 可缩放 · 拖动画面探索<span class="atlas-hint__narrow"> · 左右滑动看全图</span></p>
+              </div>
+              <p class="atlas-foot"><span>图 · 工作草图</span> 地名按今地经纬落下，线路是帮助理解的示意连线；放大看的是同一张草图，不是更精确的唐代驿道。</p>
+            </div>
+
+            <aside class="atlas-info" aria-label="地点详情">
+              <div class="atlas-info__top">
+                <span class="kicker kicker--red" id="atlasPlaceKicker">长安 · 两度启程</span>
+                <span class="atlas-info__no" id="atlasPlaceNo">01 / 19</span>
+              </div>
+              <div class="atlas-info__heading">
+                <h3 id="atlasPlaceName">长安</h3>
+                <span id="atlasPlaceModern">今陕西西安</span>
+              </div>
+              <p class="atlas-info__body" id="atlasPlaceBody"></p>
+              <div class="atlas-info__groups" id="atlasPlaceGroups"></div>
+              <div class="atlas-info__cites" id="atlasPlaceCites"></div>
+              <div class="atlas-directory-wrap">
+                <div class="atlas-directory-head"><span>十九处 · 点一个地名</span><small id="atlasListNote">全部地点</small></div>
+                <div class="atlas-directory" id="atlasPlaceList" role="group" aria-label="地点目录"></div>
+              </div>
+              <p class="sr-only" id="atlasStatus" role="status" aria-live="polite"></p>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 原创游艺 · 一纸通关：规则有情节，史料有出处 -->
+        <section class="courier reveal" id="courierGame" aria-labelledby="courierTitle">
+          <header class="courier__head">
+            <div class="courier__head-title">
+              <p class="kicker kicker--gold">游艺 · 一纸通关</p>
+              <h3 id="courierTitle">八日，把这纸文书送到江州</h3>
+            </div>
+            <div class="courier__head-copy">
+              <p>你是元和十年的无名驿使。符契只写终点，不写走法：每天多赶一驿，还是歇下来换马？八日之内到江州，余下的日程和马匹都算你的程功。</p>
+              <p class="courier__fiction">关卡剧情为虚构；驿制、日程与罚则，各有出处。</p>
+            </div>
+          </header>
+
+          <div class="courier__board">
+            <div class="courier__stage">
+              <div class="courier__hud" aria-label="行程状态">
+                <div class="courier-stat"><span>已行日程</span><strong><b id="courierDay">0</b><i> / 8 日</i></strong></div>
+                <div class="courier-stat"><span>马力</span><strong class="courier-horse" id="courierHorse" aria-label="马力 3 匹">●●●</strong></div>
+                <div class="courier-stat"><span>程功</span><strong><b id="courierMerit">0</b></strong></div>
+                <div class="courier-stat courier-stat--best"><span>最佳</span><strong id="courierBest">未启程</strong></div>
+              </div>
+              <div class="courier__map-frame">
+                <div class="courier__map-top">
+                  <span>江州线 · 八站</span>
+                  <span id="courierMapNote">长安 → 江州</span>
+                  <span class="courier__map-swipe">左右滑动看全图</span>
+                </div>
+                <div class="courier__map-scroll">
+                  <svg class="map map--courier" id="courierMap" viewBox="170 105 500 300" role="img" aria-label="长安到江州的关卡路线图，共八站"></svg>
+                </div>
+                <div class="courier__map-key" aria-hidden="true">
+                  <span><i class="courier-key-dot"></i>已过</span>
+                  <span><i class="courier-key-ring"></i>所在</span>
+                  <span>站点按今地经纬示意</span>
+                </div>
+              </div>
+              <div class="courier__daybar" id="courierDaybar" aria-hidden="true"></div>
+              <div class="courier__stage-foot">
+                <button type="button" class="courier__atlas-link" id="courierAtlasLink">在舆图上打开这一站 ↗</button>
+                <details class="courier__rules">
+                  <summary>怎么玩 · 三条规则</summary>
+                  <div class="courier__rules-body">
+                    <p><b>一</b>　每天从「按程」「兼行」「歇驿」里选一策。按程走一驿；兼行赶两驿，但要多耗马力；歇驿换马耗一日，把马力回满。</p>
+                    <p><b>二</b>　八日之内到江州为达。马力不够时，只能先歇驿；兼行会跳过中间站的「驿丞问」，也就少得程功。</p>
+                    <p><b>三</b>　程功来自行路与答问。抵达后按「余日 × 2 + 马力 × 2 + 程功」结算；最佳成绩只存在你的浏览器里。</p>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <aside class="courier__sheet" id="courierSheet" aria-live="polite">
+              <div class="courier__sheet-top">
+                <span class="courier__scene-kicker" id="courierSceneKicker">启程 · 长安</span>
+                <span class="courier__sheet-no" id="courierSheetNo">01 / 08</span>
+              </div>
+              <h4 id="courierSheetTitle" tabindex="-1">受命</h4>
+              <p class="courier__sheet-text" id="courierSheetText"></p>
+              <div class="courier__choices" id="courierChoices"></div>
+              <div class="courier__source" id="courierSource" hidden></div>
+              <div class="courier__sheet-foot">
+                <span>键盘 1 / 2 / 3 也可出牌</span>
+                <button type="button" class="text-btn courier__reset" id="courierReset">重接一令</button>
+              </div>
+            </aside>
+          </div>
+
+          <p class="courier__fineprint"><span>游戏说明</span> 关卡里的路线与对白是玩法设计，不是唐代某一次真实的送信记录。里程、驿制、程限和罚则的原文，可点开文中「据」字核对。</p>
+          <p class="sr-only" role="status" id="courierStatus"></p>
+        </section>
       </div>
     </section>
 
@@ -372,6 +502,14 @@
 
           <div class="career-main">
             <div class="career-detail reveal" id="careerDetail" aria-live="polite" style="--d:100ms"></div>
+            <div class="career-scrub reveal" style="--d:140ms">
+              <div class="career-scrub__top">
+                <span class="kicker kicker--ink">沿年表滑行</span>
+                <span class="career-scrub__value" id="careerScrubValue">800 · 秘书省校书郎</span>
+              </div>
+              <input class="career-scrub__range" type="range" id="careerRange" min="0" max="17" step="1" value="0" aria-label="拖动浏览白居易仕途的十八个停靠点">
+              <div class="career-scrub__scale"><span>800 · 入仕</span><span>拖过四十二年</span><span>842 · 致仕</span></div>
+            </div>
             <div class="career-timeline-wrap reveal" style="--d:180ms">
               <div class="career-timeline-head"><h3>十八个停靠点</h3><span>点击任一停留</span></div>
               <div class="career-timeline" id="careerTimeline"></div>
@@ -447,6 +585,29 @@
               <button type="button" class="cite-chip cite-chip--gold" data-cite="js42-liunei">流内九品三十阶是什么？</button>
             </div>
             <p class="dress-footer">令文还有一句：“庶人并铜铁带。”上图只画流内九品、上元元年八月的服制切片；后代又改了——别把这张切片当唐朝通表。</p>
+          </div>
+        </div>
+
+        <div class="palette reveal" id="paletteLab" aria-labelledby="paletteTitle">
+          <div class="palette__head">
+            <div>
+              <p class="kicker kicker--gold">自由探索 · 七色服色谱</p>
+              <h3 id="paletteTitle">把袍色滑到另一品</h3>
+            </div>
+            <p>不答题，只试穿。拖动滑杆或点色签，看袍色、革带与品级怎样一一对应——仍然只按上元元年八月的那道令。</p>
+          </div>
+          <div class="palette__body">
+            <div class="palette__figure" id="paletteFigure" aria-hidden="true"></div>
+            <div class="palette__detail">
+              <div class="palette__swatches" id="paletteSwatches" role="group" aria-label="选择品级查看服色"></div>
+              <div class="palette__readout" aria-live="polite">
+                <span id="paletteRank">三品以上</span>
+                <strong id="paletteClue">紫袍 · 金玉带</strong>
+              </div>
+              <p class="palette__note">上下左右拖动，或直接点一枚色签。这张切片只画流内九品与革带质地，不是整个唐代的服色通表。</p>
+              <input class="palette__range" type="range" id="paletteRange" min="0" max="6" step="1" value="0" aria-label="拖动浏览上元元年八月的七档袍色与革带">
+              <div class="palette__scale"><span>三品以上</span><span>九品</span></div>
+            </div>
           </div>
         </div>
 
@@ -607,5 +768,7 @@
 
   <script src="assets/data.js"></script>
   <script src="assets/app.js"></script>
+  <script src="assets/slide.js"></script>
+  <script src="assets/courier.js"></script>
 </body>
 </html>
