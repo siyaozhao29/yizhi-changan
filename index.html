@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="一纸长安：一道诏令的路程、一个人的仕途、官名小词典、看图识品级、史典古籍。每条关键判断都能回到原文。">
+  <meta name="theme-color" content="#0e211d">
+  <title>一纸长安 · 用史料走一段唐史</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%239c2e22'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='serif' font-size='40' fill='%23f6ecd4'%3E纸%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/sections.css">
+  <link rel="stylesheet" href="assets/responsive.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#top" aria-label="一纸长安，回到卷首">
+      <span class="brand__seal" aria-hidden="true">纸</span>
+      <span class="brand__name">一纸长安</span>
+    </a>
+
+    <nav class="site-nav" id="siteNav" aria-label="章节目录">
+      <a href="#route" data-nav="route"><span>01</span>驿路</a>
+      <a href="#career" data-nav="career"><span>02</span>仕途</a>
+      <a href="#lexicon" data-nav="lexicon"><span>03</span>词典</a>
+      <a href="#ranks" data-nav="ranks"><span>04</span>衣冠</a>
+      <a href="#library" data-nav="library"><span>05</span>古籍</a>
+      <a href="#evidence" data-nav="evidence"><span>终</span>依据</a>
+    </nav>
+
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="打开章节目录">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+  </header>
+
+  <main id="main">
+    <!-- 卷首 -->
+    <section class="hero" id="top" aria-labelledby="heroTitle">
+      <div class="hero__art" aria-hidden="true">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice" role="presentation">
+          <defs>
+            <linearGradient id="heroSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0b1e1a"/>
+              <stop offset=".55" stop-color="#17372e"/>
+              <stop offset="1" stop-color="#0b1d19"/>
+            </linearGradient>
+            <radialGradient id="heroSun" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#f3a256" stop-opacity=".86"/>
+              <stop offset=".38" stop-color="#c34b2f" stop-opacity=".78"/>
+              <stop offset="1" stop-color="#b33525" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="gateGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#e79a4d" stop-opacity=".5"/>
+              <stop offset="1" stop-color="#e79a4d" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="heroGround" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#081711" stop-opacity="0"/>
+              <stop offset=".55" stop-color="#081711" stop-opacity=".72"/>
+              <stop offset="1" stop-color="#081711"/>
+            </linearGradient>
+            <filter id="heroBlur" x="-30%" y="-80%" width="160%" height="260%">
+              <feGaussianBlur stdDeviation="28"/>
+            </filter>
+          </defs>
+
+          <rect width="1440" height="900" fill="url(#heroSky)"/>
+          <circle cx="1110" cy="292" r="410" fill="url(#heroSun)"/>
+          <circle cx="1110" cy="292" r="151" fill="#b43a27" opacity=".83"/>
+          <g fill="none" stroke="#e2b678" opacity=".16">
+            <circle cx="1110" cy="292" r="180"/>
+            <circle cx="1110" cy="292" r="236"/>
+            <path d="M820 292h580M1110 60v465" stroke-dasharray="2 10"/>
+          </g>
+          <g class="hero__clouds" fill="#e6c491" opacity=".13" filter="url(#heroBlur)">
+            <ellipse cx="760" cy="342" rx="190" ry="15"/>
+            <ellipse cx="920" cy="462" rx="260" ry="17"/>
+            <ellipse cx="1300" cy="500" rx="150" ry="19"/>
+          </g>
+
+          <!-- 远山与近岭 -->
+          <path d="M0 523 C90 472 166 482 252 433 C312 398 370 452 432 432 C506 410 560 352 632 375 C702 397 760 441 824 420 C900 395 936 350 996 365 C1052 380 1098 434 1166 420 C1232 406 1292 365 1340 374 C1376 381 1408 402 1440 388 L1440 900 L0 900 Z" fill="#13332c" opacity=".88"/>
+          <path d="M0 604 C122 548 214 573 300 541 C378 511 454 550 528 539 C620 526 670 492 750 512 C840 534 900 572 1000 555 C1076 541 1120 508 1188 518 C1248 527 1338 576 1440 542 L1440 900 L0 900 Z" fill="#0f2923"/>
+          <g fill="#071712" opacity=".7">
+            <path d="M98 625 l28 -65 14 28 22 -37 36 70z"/>
+            <path d="M182 622 l24 -48 15 27 18 -36 41 57z"/>
+            <path d="M368 582 l25 -48 13 27 22 -36 39 62z"/>
+            <path d="M1180 560 l27 -58 15 28 25 -42 38 72z"/>
+            <path d="M1305 590 l25 -50 15 24 20 -28 35 55z"/>
+          </g>
+
+          <!-- 长安城楼 -->
+          <g class="hero__gate" opacity=".96">
+            <path d="M820 900V656h82v-26h29v26h48v-26h29v26h48v-26h29v26h70v-68h-250v-16h72v-44h282v46h70v18h76v82h96v266z" fill="#091914"/>
+            <path d="M870 655h560" stroke="#6d7e60" stroke-width="2" opacity=".5"/>
+            <rect x="907" y="530" width="430" height="72" fill="#10241d" stroke="#5e7058" stroke-width="2"/>
+            <g stroke="#a4804d" stroke-width="3" opacity=".5">
+              <path d="M950 530v72M990 530v72M1030 530v72M1070 530v72M1170 530v72M1210 530v72M1250 530v72M1290 530v72"/>
+            </g>
+            <g fill="#c8984f" opacity=".72">
+              <rect x="1003" y="549" width="18" height="28"/><rect x="1155" y="549" width="18" height="28"/><rect x="1200" y="549" width="18" height="28"/><rect x="1245" y="549" width="18" height="28"/>
+            </g>
+            <path d="M868 544C936 531 968 497 990 465H1250C1274 497 1306 530 1372 544L1326 562H914Z" fill="#0b1d18" stroke="#5b705c" stroke-width="3"/>
+            <path d="M990 465h260" stroke="#747b5c" stroke-width="4" opacity=".7"/>
+            <rect x="1008" y="434" width="224" height="33" fill="#122a22" opacity=".8"/>
+            <path d="M962 447C1010 439 1034 414 1046 381H1194C1208 414 1232 439 1278 447L1248 461H990Z" fill="#0b1d18" stroke="#5b705c" stroke-width="3"/>
+            <path d="M1046 381h148" stroke="#747b5c" stroke-width="4" opacity=".8"/>
+            <path d="M1032 375h-22M1208 375h22" stroke="#5b705c" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- 门洞与远处灯火 -->
+            <ellipse cx="1118" cy="810" rx="160" ry="176" fill="url(#gateGlow)"/>
+            <path d="M1052 900V716Q1052 642 1118 642Q1184 642 1184 716V900Z" fill="#06130f" stroke="#7d6b4e" stroke-width="3"/>
+            <path d="M1070 900V724Q1070 669 1118 669Q1166 669 1166 724V900Z" fill="#0a1c16" stroke="#3e5446" stroke-width="1.5"/>
+            <g stroke="#5c4631" stroke-width="2" opacity=".62">
+              <path d="M1085 684v212M1100 674v222M1136 674v222M1151 684v212"/>
+            </g>
+            <circle cx="1118" cy="770" r="3" fill="#c88e54" opacity=".9"/>
+
+            <!-- 灯火与檐下小旗 -->
+            <g fill="#dc9e5c" opacity=".82">
+              <circle cx="932" cy="568" r="5"/><circle cx="1304" cy="568" r="5"/>
+            </g>
+            <path d="M915 558v27M1321 558v27" stroke="#ab7e48" stroke-width="1.5" opacity=".7"/>
+            <path d="M918 555l38 27-38 4z" fill="#8d3326" opacity=".8"/>
+            <path d="M1318 555l-36 27 36 4z" fill="#8d3326" opacity=".8"/>
+
+            <!-- 门前台阶 -->
+            <path d="M1016 900V854h204v46h-48v-20h-108v20z" fill="#0c1e19" stroke="#35493d" stroke-width="1.5"/>
+          </g>
+
+          <!-- 由门向远处延伸的诏令之路 -->
+          <path d="M1118 808C980 704 934 590 1003 493C1042 438 1102 404 1127 326" fill="none" stroke="#dbb477" stroke-width="1.5" stroke-dasharray="1 9" stroke-linecap="round" opacity=".55"/>
+          <g fill="#e8bd7b" opacity=".8">
+            <circle cx="1006" cy="490" r="2.3"/><circle cx="1057" cy="433" r="2"/><circle cx="1105" cy="374" r="2"/>
+          </g>
+
+          <!-- 飞鸟 -->
+          <g fill="none" stroke="#d9c5a0" stroke-width="2" stroke-linecap="round" opacity=".55">
+            <path d="M761 214q13-10 26 0q14-12 30-4"/>
+            <path d="M817 178q8-6 16 0q8-8 18-3"/>
+            <path d="M1295 188q11-8 22 0q11-10 24-4"/>
+          </g>
+
+          <rect y="670" width="1440" height="230" fill="url(#heroGround)"/>
+        </svg>
+      </div>
+
+      <div class="hero__inner">
+        <p class="hero__eyebrow"><span class="eyebrow__rule"></span>数字历史 · 互动读本</p>
+        <div class="hero__title-wrap">
+          <h1 class="hero__title" id="heroTitle"><span>一纸</span><span class="hero__title-big">长安</span></h1>
+          <div class="hero__seal" aria-hidden="true"><span>史</span><span>料</span><span>可</span><span>溯</span></div>
+        </div>
+        <p class="hero__sub">从一道诏令，到一个人的一生。<br>用原文、算程与对照，把大唐的纸页重新展开。</p>
+        <div class="hero__cta">
+          <a class="btn btn--light" href="#route">从驿路开始 <span aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost-light" href="#evidence">先看史料依据</a>
+        </div>
+        <ul class="hero__stats">
+          <li><b>01</b><span>道诏令</span><small>3030 里，按里程算一程</small></li>
+          <li><b>18</b><span>个停靠点</span><small>从 800 到 842，一条仕途</small></li>
+          <li><b id="statSources">6</b><span>部古籍</span><small>原文、卷次与按语，一点就开</small></li>
+        </ul>
+      </div>
+      <a class="hero__scroll" href="#premise"><span>沿着史料往下读</span><i aria-hidden="true"></i></a>
+    </section>
+
+    <!-- 卷首说明 -->
+    <section class="premise" id="premise" aria-labelledby="premiseTitle">
+      <div class="container">
+        <div class="premise__grid">
+          <div class="premise__lead reveal">
+            <p class="kicker">卷首 / 为什么是“一纸”</p>
+            <h2 id="premiseTitle">先别背结论。<br>先看看<span>纸上</span>写了什么。</h2>
+          </div>
+          <div class="premise__copy reveal" style="--d:100ms">
+            <p>我们习惯把历史读成结论：某年某人做了什么，某官几品，某地多远。但结论之前的纸页，往往更值得看——它写了什么，没写什么，又是谁在写。</p>
+            <p>“一纸长安”不是一张伪造的唐代地图，也不是替你编好的故事。它只是把几页古书摊开：沿着一条路算一算，跟着一个人走一走，再去查一个官名、辨一种颜色、翻一篇原文。五处可动手，每一处都留了“据”的口子。</p>
+            <p class="premise__sign">愿你在某一页停下，问一句：<em>这是真的吗？依据呢？</em></p>
+          </div>
+        </div>
+
+        <div class="premise__cards">
+          <article class="premise-card reveal" style="--d:80ms">
+            <span class="premise-card__num">一</span><h3>可查</h3>
+            <p>关键处都有“据”。点开，看到原文、卷次、按语，而不是只有一句漂亮的转述。</p>
+          </article>
+          <article class="premise-card reveal" style="--d:170ms">
+            <span class="premise-card__num">二</span><h3>可动</h3>
+            <p>换一个目的地，改一档日速，停在某个年份，或者翻一页古籍。手一动，结论就没那么理所当然。</p>
+          </article>
+          <article class="premise-card reveal" style="--d:260ms">
+            <span class="premise-card__num">三</span><h3>可疑</h3>
+            <p>遇到异说，我们把缝线留在页面上。地图是草图，算法是推演，都不假装比史料更聪明。</p>
+          </article>
+        </div>
+
+        <nav class="premise__toc reveal" aria-label="五处互动入口">
+          <a href="#route"><span>01</span>算一程</a>
+          <a href="#career"><span>02</span>走一遭</a>
+          <a href="#lexicon"><span>03</span>查一词</a>
+          <a href="#ranks"><span>04</span>猜一题</a>
+          <a href="#library"><span>05</span>翻一页</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 壹 · 一道诏令的路程 -->
+    <section class="section section--route" id="route" aria-labelledby="routeTitle">
+      <div class="container">
+        <header class="section-head section-head--dark reveal">
+          <div class="chapter-no">壹<span>01 · ROUTE</span></div>
+          <div>
+            <p class="kicker kicker--gold">第一问 / 行程</p>
+            <h2 id="routeTitle">一道诏令的路程</h2>
+          </div>
+          <p class="lede">一纸诏令离了长安，要走多少天？先别急着背一个数字——选个目的地，换一档速度，再对一对古书上的里程。</p>
+        </header>
+
+        <div class="route-layout">
+          <div class="route-map-panel reveal">
+            <div class="map-head">
+              <span class="map-kicker">长安 → 天下</span>
+              <div class="map-legend" aria-label="地图图例">
+                <span><i class="legend-dot legend-dot--start"></i>起点</span>
+                <span><i class="legend-dot legend-dot--end"></i>目的地</span>
+                <span><i class="legend-line"></i>示意路线</span>
+                <span><i class="legend-dot legend-dot--station"></i>每 30 里</span>
+              </div>
+              <span class="map-scroll-hint">左右滑动看全图</span>
+            </div>
+            <div class="map-scroller" tabindex="0" aria-label="路线示意地图，可左右滚动">
+              <svg class="map map--route" id="routeMap" viewBox="0 0 900 520" role="img" aria-labelledby="routeMapTitle routeMapDesc"></svg>
+            </div>
+            <figure class="map-caption">
+              <figcaption><span>图 · 示意</span> 站点位置按今地经纬落下；路线与“每 30 里”的点是为帮助理解而画的，不是唐代驿道复原。</figcaption>
+            </figure>
+          </div>
+
+          <aside class="route-console reveal" id="routeConsole" aria-label="路程计算器" style="--d:120ms">
+            <div class="dest-head">
+              <div>
+                <p class="kicker kicker--ink">从长安出发</p>
+                <h3>去哪里？</h3>
+              </div>
+              <div class="dest-switch" role="group" aria-label="选择目的地">
+                <button type="button" class="dest-btn is-active" data-dest="suzhou" aria-pressed="true">苏州</button>
+                <button type="button" class="dest-btn" data-dest="jiangzhou" aria-pressed="false">江州</button>
+              </div>
+            </div>
+            <p class="route-lead" id="routeLead"></p>
+
+            <div class="route-metric">
+              <span class="metric-label">《元和郡县图志》所记里程</span>
+              <div class="metric-main"><span id="routeDestName">苏州</span><strong id="routeMiles">3030</strong><em>里</em></div>
+              <button type="button" class="cite-chip" id="routeCite" data-cite="yh25-suzhou">据 · 元和郡县图志</button>
+            </div>
+
+            <div class="route-calc">
+              <div class="speed-head">
+                <p class="kicker kicker--ink">选一档日速</p>
+                <span class="small-note">只有首档是史料基准</span>
+              </div>
+              <div class="speed-group" id="speedGroup" role="group" aria-label="选择日速"></div>
+
+              <div class="route-result" aria-live="polite">
+                <div class="result-label">按所选日速，全程折合</div>
+                <div class="result-main"><strong id="routeDays">43</strong><span>日</span><em id="routeRemain">余 20 里</em></div>
+                <div class="result-whole" id="routeWhole">按整日计：第 44 日抵达</div>
+                <div class="result-formula" id="routeFormula">3030 ÷ 70 = 43 日 ⋯ 余 20 里</div>
+              </div>
+            </div>
+
+            <div class="route-slider">
+              <div class="range-head">
+                <div><p class="kicker kicker--ink">沿路而行</p><span class="range-percent" id="routePercent">0%</span></div>
+                <span class="range-note" id="routeProgressLabel">尚未启程</span>
+              </div>
+              <input type="range" id="routeRange" min="0" max="100" value="0" step="1" aria-label="路线行进进度">
+              <div class="range-scale"><span>长安</span><span id="routeDestEnd">苏州</span></div>
+              <div class="range-meta"><span id="routeStationLabel">已过 0 驿</span><span id="routeStationsMeta">全程 101 驿（示意）</span></div>
+              <div class="route-actions">
+                <button type="button" class="btn btn--red" id="routeGo">启程 <span aria-hidden="true">→</span></button>
+                <button type="button" class="text-btn" id="routeReset">回到起点</button>
+              </div>
+            </div>
+
+            <p class="console-note"><span>算的是</span>按平均日速走完全程的算术日数；真实行程还要看诏令缓急、换马、水陆与天气。它不是历史中那道诏令的实际用时。</p>
+          </aside>
+        </div>
+
+        <div class="route-lower">
+          <div class="reconcile reveal" id="reconcile">
+            <button type="button" class="reconcile__toggle" id="reconcileToggle" aria-expanded="false" aria-controls="reconcilePanel">
+              <span class="seal-mini" aria-hidden="true">对</span>
+              <span class="reconcile__title"><small>对账 · 两套数字能拼上吗？</small><strong>把“经东都”的两段里程拼一拼</strong></span>
+              <span class="reconcile__plus" aria-hidden="true">＋</span>
+            </button>
+            <div class="reconcile__panel" id="reconcilePanel" hidden>
+              <div class="reconcile-rows" id="reconcileRows"></div>
+              <p class="reconcile-conclusion">不是算错，而是原文给了两套记载。可以把它当作另一种走法的线索，但不能说两条记录天然就是同一条路。史料的缝线，有时就该留在那里。</p>
+              <button type="button" class="cite-chip cite-chip--gold" data-cite="yh05-henan">据 · 元和郡县图志</button>
+            </div>
+          </div>
+
+          <div class="route-notes">
+            <article class="route-note reveal" style="--d:60ms">
+              <span class="note-num">01</span>
+              <h3>“日行七十里”有出处，<br>不等于每道诏令都限速七十里</h3>
+              <p>《唐六典》把“马日七十里”列为度支行程的一般基准。本站拿它当默认速度；30、60、90 里三档，是用“每驿 30 里”做的算术推演，不是全国统一的法定上限。</p>
+              <button type="button" class="cite-chip cite-chip--gold" data-cite="ld03-lucheng">据 · 唐六典</button>
+            </article>
+            <article class="route-note reveal" style="--d:140ms">
+              <span class="note-num">02</span>
+              <h3>“三十里一驿”是刻度，<br>不是每一段路的实测值</h3>
+              <p>《唐六典》一面说“凡三十里一驿”，一面也留下“地势险阻及须依水草，不必三十里”的余地。所以图中均匀的小点只是折算出来的进度，不代表驿站真实位置。</p>
+              <button type="button" class="cite-chip cite-chip--gold" data-cite="ld05-yi">据 · 唐六典</button>
+            </article>
+            <article class="route-note reveal" style="--d:220ms">
+              <span class="note-num">03</span>
+              <h3>算出来的日子，<br>是算术上的“赶路日”</h3>
+              <p>《唐律疏议》讲驿使误期，要按符契所注的驿数核算日程。可见“依驿数计程”不是今人凭空发明；但法律里的期限与本站的平均速度模型，仍不是一回事。</p>
+              <button type="button" class="cite-chip cite-chip--gold" data-cite="tlv10-yizhang">据 · 唐律疏议</button>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 贰 · 一个人的仕途 -->
+    <section class="section section--career" id="career" aria-labelledby="careerTitle">
+      <div class="container">
+        <header class="section-head reveal">
+          <div class="chapter-no">贰<span>02 · CAREER</span></div>
+          <div>
+            <p class="kicker kicker--red">第二问 / 人</p>
+            <h2 id="careerTitle">一个人的仕途</h2>
+          </div>
+          <p class="lede">从校书郎到太子少傅，白居易走了四十二年。点一个年份，或者按“下一站”，看他在哪里、任什么官、又为什么走到那里。</p>
+        </header>
+
+        <div class="career-layout">
+          <aside class="career-stage reveal" aria-label="白居易仕途地图与当前进度">
+            <div class="career-map-frame">
+              <div class="map-scroller" tabindex="0" aria-label="仕途地点示意地图，可左右滚动">
+                <svg class="map map--career" id="careerMap" viewBox="0 0 900 520" role="img" aria-labelledby="careerMapTitle careerMapDesc"></svg>
+              </div>
+            </div>
+            <div class="career-now">
+              <div>
+                <span class="career-now__label">此刻在</span>
+                <strong id="careerNowPlace">长安</strong>
+                <span id="careerNowModern">今陕西西安</span>
+              </div>
+              <span class="career-now__year" id="careerNowYear">800</span>
+            </div>
+            <p class="career-map-note"><span>图 · 示意</span> 地点按今地经纬摆位，虚线只连地点出现的先后，不是实际行程。重复去过的地点，只画一个标记。</p>
+            <div class="career-map-quote">
+              <span class="quote-mark" aria-hidden="true">“</span>
+              <p>其选甚重，其秩甚卑。</p>
+              <small>白居易《上疏》自述</small>
+              <button type="button" class="cite-chip" data-cite="js166-shunyi-quote">据 · 旧唐书</button>
+            </div>
+          </aside>
+
+          <div class="career-main">
+            <div class="career-detail reveal" id="careerDetail" aria-live="polite" style="--d:100ms"></div>
+            <div class="career-timeline-wrap reveal" style="--d:180ms">
+              <div class="career-timeline-head"><h3>十八个停靠点</h3><span>点击任一停留</span></div>
+              <div class="career-timeline" id="careerTimeline"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 叁 · 官名小词典 -->
+    <section class="section section--lexicon" id="lexicon" aria-labelledby="lexiconTitle">
+      <div class="container">
+        <header class="section-head reveal">
+          <div class="chapter-no">叁<span>03 · GLOSSARY</span></div>
+          <div>
+            <p class="kicker kicker--red">第三问 / 名</p>
+            <h2 id="lexiconTitle">官名小词典</h2>
+          </div>
+          <p class="lede">中书舍人和中书令，差的不止一个字；校书郎与校理，也不是同一个位子。查一个词，看它究竟做什么、属哪里、几品。</p>
+        </header>
+
+        <div class="lex-layout">
+          <aside class="lex-side reveal" aria-label="官名词条索引">
+            <div class="field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+              <input type="search" id="lexSearch" placeholder="查官名、职掌，如“拾遗”……" aria-label="搜索官名词条" autocomplete="off">
+              <button type="button" id="lexClear" class="field-clear" aria-label="清空搜索" hidden>×</button>
+            </div>
+            <div class="filter-row" id="lexFilters" role="group" aria-label="按类别筛选官名"></div>
+            <div class="lex-list" id="lexList"></div>
+            <div class="side-foot"><span id="lexCount">14 个词条</span><span>点“据”看原文</span></div>
+          </aside>
+          <article class="lex-detail reveal" id="lexDetail" aria-live="polite" style="--d:100ms"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 肆 · 看图识品级 -->
+    <section class="section section--ranks" id="ranks" aria-labelledby="ranksTitle">
+      <div class="container">
+        <header class="section-head section-head--dark reveal">
+          <div class="chapter-no">肆<span>04 · RANK</span></div>
+          <div>
+            <p class="kicker kicker--gold">第四问 / 色</p>
+            <h2 id="ranksTitle">看图识品级</h2>
+          </div>
+          <p class="lede">如果只给你一件袍、一条带，你能猜出几品吗？把时间拨到上元元年（674）八月——只按那一道服色令来判。</p>
+        </header>
+
+        <div class="dress-layout">
+          <div class="dress-stage reveal">
+            <div class="dress-stage__top"><span>上元元年 · 服色令</span><span id="dressCounter">第 1 / 7 问</span></div>
+            <div class="dress-figure" id="dressFigureMount"></div>
+            <p class="dress-alt" id="dressAlt" aria-live="polite"></p>
+            <p class="dress-clue" id="dressClue">选一个答案，看看这一身的线索。</p>
+          </div>
+
+          <div class="dress-quiz reveal" style="--d:120ms">
+            <p class="kicker kicker--gold">辨色 · 辨带 · 辨品</p>
+            <h3 id="dressQuestion"></h3>
+            <div class="dress-options" id="dressOptions" role="group" aria-label="选择品级"></div>
+            <div class="dress-feedback" id="dressFeedback" role="status" hidden></div>
+            <div class="dress-actions" id="dressActions">
+              <button type="button" class="btn btn--gold" id="dressNext" hidden>下一题 <span aria-hidden="true">→</span></button>
+              <button type="button" class="text-btn text-btn--light" id="dressRestart" hidden>再来一轮</button>
+            </div>
+            <div class="dress-progress-wrap">
+              <div class="dress-progress"><span id="dressProgressBar"></span></div>
+              <div class="dress-scoreline"><span id="dressScore">答对 0 题</span><span>共 7 问</span></div>
+            </div>
+            <div class="dress-source">
+              <button type="button" class="cite-chip cite-chip--gold" data-cite="ys45-fuse">据 · 旧唐书 · 舆服志</button>
+              <button type="button" class="cite-chip cite-chip--gold" data-cite="js42-liunei">流内九品三十阶是什么？</button>
+            </div>
+            <p class="dress-footer">令文还有一句：“庶人并铜铁带。”上图只画流内九品、上元元年八月的服制切片；后代又改了——别把这张切片当唐朝通表。</p>
+          </div>
+        </div>
+
+        <div class="dress-notes reveal">
+          <div class="dress-note">
+            <span class="dress-note__mark">读法</span>
+            <p>先看袍色定“色段”：紫、深绯、浅绯、深绿、浅绿、深青、浅青；再核对革带质地。三品以上的“金玉带”与本令其他几档的“金带”，是两条不一样的信息。</p>
+          </div>
+          <div class="dress-note dress-note--muted">
+            <span class="dress-note__mark">小心</span>
+            <p>这是上元元年八月的令，不是整个唐朝一直不变的服色表。本站不画补子——补子是明清的纹样；也不把“青衫”直接当作某一品的官方制服。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 伍 · 史典古籍 -->
+    <section class="section section--library" id="library" aria-labelledby="libraryTitle">
+      <div class="container">
+        <header class="section-head reveal">
+          <div class="chapter-no">伍<span>05 · LIBRARY</span></div>
+          <div>
+            <p class="kicker kicker--red">第五问 / 书</p>
+            <h2 id="libraryTitle">史典古籍</h2>
+          </div>
+          <p class="lede">原文不是装饰。这里把本站用到的几段古籍抽出来，配上“读法”和“它在回答什么”。可以按类别翻，也可以搜一个词。</p>
+        </header>
+
+        <div class="library-layout">
+          <aside class="library-index reveal" aria-label="古籍选读索引">
+            <div class="field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+              <input type="search" id="librarySearch" placeholder="搜：青衫、驿、拾遗……" aria-label="搜索古籍选读" autocomplete="off">
+            </div>
+            <div class="filter-row" id="libraryFilters" role="group" aria-label="按类别筛选古籍"></div>
+            <div class="library-list" id="libraryList"></div>
+            <div class="side-foot"><span id="libraryCount"></span><button type="button" class="text-btn" id="libraryRandom">随便翻一篇 ↗</button></div>
+          </aside>
+          <article class="library-reader reveal" id="libraryReader" aria-live="polite" style="--d:100ms"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 卷末 · 依据 -->
+    <section class="section section--evidence" id="evidence" aria-labelledby="evidenceTitle">
+      <div class="container">
+        <header class="section-head section-head--dark reveal">
+          <div class="chapter-no">终<span>END · NOTES</span></div>
+          <div>
+            <p class="kicker kicker--gold">卷末 / 依据与手记</p>
+            <h2 id="evidenceTitle">每一条判断，<br>都能回到纸上。</h2>
+          </div>
+          <p class="lede">这不是一本“什么都敢说”的网站。关键处都留了出处，也标明了哪些是原文、哪些是解释、哪些只是算术推演。</p>
+        </header>
+
+        <div class="method-grid" id="methodGrid"></div>
+
+        <div class="evidence-block reveal">
+          <div class="evidence-block__head">
+            <h3>六种古籍</h3>
+            <p>引文内嵌在页面里，断网也能读；“到维基文库核对”只是站外线索，不是本站运行所需。</p>
+          </div>
+          <div class="source-grid" id="sourceGrid"></div>
+        </div>
+
+        <div class="cite-index reveal">
+          <button type="button" class="cite-index__toggle" id="showAllCites" aria-expanded="false" aria-controls="citationIndex">
+            <span><small>可点击的引文索引</small><strong>展开全部原文与卷次</strong></span>
+            <span class="cite-index__count" id="citationCount"></span>
+            <span class="cite-index__plus" aria-hidden="true">＋</span>
+          </button>
+          <div class="cite-index__body" id="citationIndex" hidden></div>
+        </div>
+
+        <div class="fine-print reveal">
+          <div>
+            <h3>关于电子本</h3>
+            <p>本站引文据维基文库电子本核录，省略处以省略号标出，异体字与个别标点多仍其旧。电子本可能有误，引用时请再核影印善本或点校本。站外链接只为核对线索，不是本站运行所需。</p>
+          </div>
+          <div>
+            <h3>关于这张“纸”</h3>
+            <p>页面由 HTML、CSS 与原生 JavaScript 手工编成：没有第三方字体、统计脚本或追踪器。地图是理解用的示意草图，不是 GIS 复原；年表中的异说，仍留在原处。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-mark">
+        <span class="footer-seal" aria-hidden="true">纸</span>
+        <div><strong>一纸长安</strong><p>从一道诏令，到一个人的一生。</p></div>
+      </div>
+      <p class="footer-quote">历史不是标准答案的合集。<br>它是一叠需要被翻开的纸。</p>
+      <div class="footer-meta">
+        <span>唐 · 元和 / 上元</span>
+        <a href="#top">回到卷首 <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="cite-modal" id="citeDialog" aria-labelledby="citeTitle">
+    <div class="cite-modal__inner">
+      <button type="button" class="modal-close" id="citeClose" aria-label="关闭引文">×</button>
+      <p class="modal-kicker">史料原文</p>
+      <h2 id="citeTitle"></h2>
+      <p class="cite-loc" id="citeLoc"></p>
+      <blockquote id="citeQuote"></blockquote>
+      <p class="cite-note" id="citeNote"></p>
+      <div class="cite-modal__foot">
+        <a id="citeLink" href="#" target="_blank" rel="noopener">到站外原文核对 ↗</a>
+        <span>电子本或有异文，以影印本为准。</span>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="no-js">本站的算程、年表、词条与答题需要 JavaScript 才能展开；史料引文本身都是页面内的普通文本。</p></noscript>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
