@@ -1,7 +1,7 @@
 /* =========================================================
    一纸通关 · 驿路疾行
    A playable, canvas-drawn Tang courier run.
-   Seven legs, eight stations, three horses, one dispatch.
+   Seven legs, eight stations. Hold the reins, easy or hard.
    ========================================================= */
 
 .courier {
@@ -106,6 +106,28 @@
   font-size: 12px;
   font-weight: 500;
   letter-spacing: .06em;
+}
+
+.ride-mode-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px 0;
+  border: 1px solid rgba(var(--gold-rgb), .26);
+  border-radius: 2px;
+  color: rgba(248, 240, 220, .56);
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: .12em;
+  vertical-align: 1px;
+  transition: color .3s ease, border-color .3s ease, background .3s ease;
+}
+
+.ride[data-mode="easy"] .ride-mode-tag {
+  border-color: rgba(var(--gold-rgb), .5);
+  background: rgba(var(--gold-rgb), .08);
+  color: var(--gold-light);
 }
 
 .ride-leg strong {
@@ -379,6 +401,68 @@
   line-height: 1.85;
 }
 
+.ride-pace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 7px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(102, 77, 42, .23);
+}
+
+.ride-pace__label {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-right: 3px;
+  color: var(--ink-faint);
+  font-family: var(--sans);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: .14em;
+}
+
+.ride-pace__btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 7px 10px 8px;
+  border: 1px solid rgba(56, 67, 48, .2);
+  border-radius: 2px;
+  background: rgba(255, 252, 241, .28);
+  color: var(--ink-soft);
+  cursor: pointer;
+  text-align: left;
+  transition: background .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+
+.ride-pace__btn b {
+  display: block;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  transition: color .25s ease;
+}
+
+.ride-pace__btn small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--sans);
+  font-size: 9.5px;
+  line-height: 1.45;
+  letter-spacing: .01em;
+}
+
+.ride-pace__btn:hover { border-color: rgba(var(--red-rgb), .38); background: rgba(158, 48, 36, .045); }
+.ride-pace__btn.is-active {
+  border-color: rgba(var(--red-rgb), .55);
+  background: rgba(158, 48, 36, .075);
+  box-shadow: inset 2px 0 0 var(--red);
+}
+.ride-pace__btn.is-active b { color: var(--red); }
+.ride-pace__btn:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
 .ride-card__act {
   display: flex;
   align-items: center;
@@ -456,7 +540,12 @@
   padding: 10px 10px 11px;
   border-left: 2px solid rgba(var(--red-rgb), .67);
   background: rgba(166, 126, 73, .1);
+  animation: rideStepIn .56s var(--ease) both;
 }
+
+.ride-howto li:nth-child(2) { animation-delay: .05s; }
+.ride-howto li:nth-child(3) { animation-delay: .1s; }
+.ride-howto li:nth-child(4) { animation-delay: .15s; }
 
 .ride-howto b {
   display: block;
@@ -708,6 +797,11 @@
   100% { opacity: 1; transform: none; }
 }
 
+@keyframes rideStepIn {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: none; }
+}
+
 @keyframes rideHorsePulse {
   0%, 100% { box-shadow: 0 0 0 4px rgba(var(--gold-rgb), .13); }
   50% { box-shadow: 0 0 0 8px rgba(var(--gold-rgb), .03); }
@@ -757,6 +851,11 @@
   .ride-howto li { padding: 8px 8px 9px; }
   .ride-howto span { font-size: 10px; line-height: 1.65; }
   .ride-card__act { margin-top: 15px; gap: 9px 14px; }
+  .ride-pace { gap: 6px; margin-top: 12px; padding-top: 10px; }
+  .ride-pace__label { flex-basis: 100%; margin-bottom: -1px; }
+  .ride-pace__btn { padding: 6px 8px 7px; }
+  .ride-pace__btn b { font-size: 15px; }
+  .ride-pace__btn small { font-size: 9px; }
   .ride-btn { min-height: 42px; padding: 10px 17px; font-size: 12.5px; }
   .ride-stop__scene { font-size: 14px; line-height: 1.8; }
   .ride-stop__note { padding: 10px 11px 11px; gap: 10px; }
@@ -801,10 +900,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ride-card { animation: none; }
+  .ride-howto li { animation: none; }
   .ride[data-phase="running"] .ride-trail__stop.is-current i { animation: none; }
   .ride-trail__line i { transition: none; }
 }
 
 .no-motion .ride-card { animation: none; }
+.no-motion .ride-howto li { animation: none; }
 .no-motion .ride[data-phase="running"] .ride-trail__stop.is-current i { animation: none; }
 .no-motion .ride-trail__line i { transition: none; }

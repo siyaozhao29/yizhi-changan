@@ -18,7 +18,30 @@
   const legs = stops.length - 1;
   const C = D.courier || {};
   const LS_BEST = 'yzca-courier-ride-best-v1';
+  const LS_BEST_EASY = 'yzca-courier-ride-best-easy-v1';
+  const LS_MODE = 'yzca-courier-ride-mode-v1';
   const LS_SOUND = 'yzca-courier-ride-sound-v1';
+
+  /* 两档节奏共用同一套七程关卡，只改马力、落点宽度和失误后的恢复时间。 */
+  const MODES = {
+    easy: {
+      label: '从容', hearts: 5, heal: 2,
+      speedBase: 238, speedStep: 4,
+      gravity: 1520, jumpV: 655, jump2: 595,
+      invuln: 1.85, slowTime: 1.25, slowFactor: .58,
+      hitLeft: 20, hitRight: 30, clearance: 14,
+      sealX: 38, sealY: 68
+    },
+    hard: {
+      label: '按程', hearts: 3, heal: 1,
+      speedBase: 300, speedStep: 6,
+      gravity: 1650, jumpV: 620, jump2: 555,
+      invuln: 1.15, slowTime: 0, slowFactor: 1,
+      hitLeft: 28, hitRight: 38, clearance: 8,
+      sealX: 32, sealY: 62
+    }
+  };
+  const MODE_ORDER = ['easy', 'hard'];
 
   /* 驿记：不是题目，是每次到站之后才展开的一页史料。
      所有事实都能在对应引文里核对；折线路线是示意。 */
@@ -143,6 +166,7 @@
   const els = {
     root: $('#ride'), legNo: $('#rideLegNo'), legName: $('#rideLegName'), hearts: $('#rideHearts'),
     seals: $('#rideSeals'), sealMax: $('#rideSealMax'), sound: $('#rideSound'), pause: $('#ridePause'),
+    modeTag: $('#rideModeTag'),
     trail: $('#rideTrail'), stage: $('#rideStage'), canvas: $('#rideCanvas'), intro: $('#rideIntro'),
     start: $('#rideStart'), bestIntro: $('#rideBestIntro'), stop: $('#rideStop'), stopMeta: $('#rideStopMeta'),
     stopTitle: $('#rideStopTitle'), stopScene: $('#rideStopScene'), stopNote: $('#rideStopNote'),
@@ -159,10 +183,6 @@
   const ctx = els.canvas.getContext('2d');
   if (!ctx) return;
 
-  const GRAVITY = 1650;
-  const JUMP_V = 620;
-  const HIT_INVULN = 1.15;
-
   let VW = 1200;
   let VH = 675;
   let HORIZON = 371;
@@ -175,13 +195,15 @@
     phase: 'idle',
     legIndex: 0,
     worldX: 0,
-    horse: 3,
+    horse: MODES.easy.hearts,
+    horseMax: MODES.easy.hearts,
     seals: 0,
     totalHits: 0,
     legStartSeals: 0,
     legStartHits: 0,
     time: 0,
     invuln: 0,
+    slow: 0,
     shake: 0,
     flash: 0,
     musicClock: 0.22,
@@ -194,7 +216,9 @@
   let lastFrame = 0;
   let rafId = 0;
   let rideVisible = false;
-  let best = readBest();
+  let mode = readMode();
+  let bestByMode = { easy: readBest('easy'), hard: readBest('hard') };
+  let best = bestByMode[mode] || null;
   let soundOn = readSound();
   let audioCtx = null;
 
@@ -251,9 +275,13 @@
   /* -------------------------------------------------------------
      Small helpers
      ------------------------------------------------------------- */
-  function readBest() {
+  function bestKeyFor(which) {
+    return which === 'hard' ? LS_BEST : LS_BEST_EASY;
+  }
+
+  function readBest(which) {
     try {
-      const raw = window.localStorage.getItem(LS_BEST);
+      const raw = window.localStorage.getItem(bestKeyFor(which));
       if (!raw) return null;
       const value = JSON.parse(raw);
       if (!value || typeof value.score !== 'number' || !Number.isFinite(value.score)) return null;
@@ -261,8 +289,19 @@
     } catch (error) { return null; }
   }
 
-  function writeBest(value) {
-    try { window.localStorage.setItem(LS_BEST, JSON.stringify(value)); } catch (error) { /* private mode */ }
+  function writeBest(which, value) {
+    try { window.localStorage.setItem(bestKeyFor(which), JSON.stringify(value)); } catch (error) { /* private mode */ }
+  }
+
+  function readMode() {
+    try {
+      const value = window.localStorage.getItem(LS_MODE);
+      return MODES[value] ? value : 'easy';
+    } catch (error) { return 'easy'; }
+  }
+
+  function writeMode() {
+    try { window.localStorage.setItem(LS_MODE, mode); } catch (error) { /* private mode */ }
   }
 
   function readSound() {
@@ -301,12 +340,37 @@
   }
 
   function bestText() {
-    return best ? '最佳 · ' + best.score + ' 程功' : '最佳 · 尚无记录';
+    const label = MODES[mode].label;
+    return best ? label + '最佳 · ' + best.score + ' 程功' : label + '最佳 · 尚无记录';
   }
 
   function refreshBestLabels() {
     if (els.bestIntro) els.bestIntro.textContent = bestText();
     if (els.bestFoot) els.bestFoot.textContent = bestText();
+  }
+
+  function syncModeUI() {
+    const cfg = MODES[mode];
+    els.root.dataset.mode = mode;
+    if (els.modeTag) els.modeTag.textContent = cfg.label;
+    $$('[data-ride-mode]', els.root).forEach((button) => {
+      const selected = button.dataset.rideMode === mode;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+  }
+
+  function setMode(next) {
+    if (!MODES[next] || next === mode || state.phase !== 'idle') return;
+    mode = next;
+    writeMode();
+    best = bestByMode[mode] || null;
+    state.horse = state.horseMax = MODES[mode].hearts;
+    state.slow = 0;
+    syncModeUI();
+    refreshBestLabels();
+    updateHud();
+    announce('行路节奏：' + MODES[mode].label + '。' + (mode === 'easy' ? '五心马力，慢些无妨。' : '三心马力，按程而进。'));
   }
 
   /* -------------------------------------------------------------
@@ -371,8 +435,9 @@
     if (els.seals) els.seals.textContent = String(state.seals);
     if (els.sealMax) els.sealMax.textContent = String(maxSeals);
     if (els.hearts) {
-      els.hearts.innerHTML = [0, 1, 2].map((i) => '<i class="' + (i < state.horse ? '' : 'is-lost') + '">馬</i>').join('');
-      els.hearts.setAttribute('aria-label', '马力 ' + state.horse + ' 匹');
+      const max = state.horseMax || MODES[mode].hearts;
+      els.hearts.innerHTML = Array.from({ length: max }, (_, i) => '<i class="' + (i < state.horse ? '' : 'is-lost') + '">馬</i>').join('');
+      els.hearts.setAttribute('aria-label', '马力 ' + state.horse + ' / ' + max + ' 匹');
     }
     updateTrailState();
     updateTrailFill();
@@ -428,15 +493,17 @@
     state.player.vy = 0;
     state.player.jumps = 0;
     state.invuln = 0;
+    state.slow = 0;
     state.shake = 0;
     state.flash = 0;
     state.sparks.length = 0;
   }
 
   function resetRun() {
+    const cfg = MODES[mode];
     state.legIndex = 0;
     state.worldX = 0;
-    state.horse = 3;
+    state.horse = state.horseMax = cfg.hearts;
     state.seals = 0;
     state.totalHits = 0;
     state.legStartSeals = 0;
@@ -449,6 +516,7 @@
     state.player.vy = 0;
     state.player.jumps = 0;
     state.invuln = 0;
+    state.slow = 0;
     state.shake = 0;
     state.flash = 0;
     state.sparks.length = 0;
@@ -476,10 +544,6 @@
     setOverlay('running');
     beginLeg(0);
     ensureAudio();
-    if (window.matchMedia && window.matchMedia('(max-width: 860px)').matches) {
-      const top = Math.max(0, (UI.documentTop ? UI.documentTop(els.root) : 0) - 84);
-      window.scrollTo({ top, behavior: UI.prefersReduced ? 'instant' : 'smooth' });
-    }
   }
 
   function goHome() {
@@ -508,10 +572,11 @@
 
   function finishLeg() {
     if (state.phase !== 'running') return;
+    const cfg = MODES[mode];
     const endIndex = state.legIndex + 1;
     const stopId = route[endIndex];
     const place = stops[endIndex];
-    state.horse = Math.min(3, state.horse + 1);
+    state.horse = Math.min(state.horseMax, state.horse + cfg.heal);
     state.player.y = 0;
     state.player.vy = 0;
     state.player.jumps = 0;
@@ -540,19 +605,21 @@
   }
 
   function showResult() {
+    const cfg = MODES[mode];
     const score = state.seals * 10 + state.horse * 20;
-    const title = state.totalHits === 0 ? '御风驿使' : state.totalHits <= 2 ? '兼程驿使' : '及程驿使';
+    const title = state.totalHits === 0 ? '御风驿使' : state.totalHits <= (mode === 'easy' ? 3 : 2) ? '兼程驿使' : '及程驿使';
     const previous = best;
     const newBest = !previous || score > previous.score;
     if (newBest) {
       best = { score, seals: state.seals, horse: state.horse, hits: state.totalHits, at: Date.now() };
-      writeBest(best);
+      bestByMode[mode] = best;
+      writeBest(mode, best);
     }
     refreshBestLabels();
     els.resultTitle.textContent = title;
     els.finalScore.textContent = String(score);
     els.finalSeals.textContent = state.seals + ' / ' + maxSeals;
-    els.finalHorse.textContent = state.horse + ' / 3';
+    els.finalHorse.textContent = state.horse + ' / ' + cfg.hearts;
     els.finalHits.textContent = String(state.totalHits);
     els.finalBest.textContent = newBest ? '新纪录 · 已记进这台设备' : '最佳纪录 · ' + best.score + ' 程功';
     els.finalCites.innerHTML = UI.citeChips ? UI.citeChips(['yh28-jiangzhou', 'ld30-sima-rank', 'ywjs-rank', 'ppx-qingshan']) : '';
@@ -575,7 +642,7 @@
 
   function retryLeg() {
     if (state.phase !== 'fail') return;
-    state.horse = 3;
+    state.horse = state.horseMax = MODES[mode].hearts;
     state.seals = state.legStartSeals;
     state.totalHits = state.legStartHits;
     beginLeg(state.legIndex);
@@ -586,9 +653,10 @@
      ------------------------------------------------------------- */
   function jump() {
     if (state.phase !== 'running') return;
+    const cfg = MODES[mode];
     const player = state.player;
     if (player.jumps >= 2) return;
-    player.vy = player.jumps === 0 ? JUMP_V : 555;
+    player.vy = player.jumps === 0 ? cfg.jumpV : cfg.jump2;
     player.jumps++;
     playJump(player.jumps === 2);
     if (player.jumps === 2) {
@@ -607,9 +675,11 @@
   }
 
   function damage() {
+    const cfg = MODES[mode];
     state.horse--;
     state.totalHits++;
-    state.invuln = HIT_INVULN;
+    state.invuln = cfg.invuln;
+    state.slow = cfg.slowTime;
     state.shake = .38;
     state.flash = .24;
     updateHud();
@@ -634,18 +704,20 @@
       updateSparks(dt);
       return;
     }
+    const cfg = MODES[mode];
     const plan = levelPlans[state.legIndex];
     if (!plan) return;
     const player = state.player;
 
     state.time += dt;
-    state.worldX += plan.speed * dt;
+    state.worldX += (cfg.speedBase + state.legIndex * cfg.speedStep) * (state.slow > 0 ? cfg.slowFactor : 1) * dt;
+    state.slow = Math.max(0, state.slow - dt);
     state.invuln = Math.max(0, state.invuln - dt);
     state.shake = Math.max(0, state.shake - dt);
     state.flash = Math.max(0, state.flash - dt);
 
     if (player.y > 0 || player.vy > 0) {
-      player.vy -= GRAVITY * dt;
+      player.vy -= cfg.gravity * dt;
       player.y += player.vy * dt;
       if (player.y <= 0) {
         player.y = 0;
@@ -666,9 +738,9 @@
 
     for (const obstacle of plan.obstacles) {
       if (obstacle.hit) continue;
-      const overlaps = obstacle.x < playerWorld + 38 && obstacle.x + obstacle.w > playerWorld - 28;
+      const overlaps = obstacle.x < playerWorld + cfg.hitRight && obstacle.x + obstacle.w > playerWorld - cfg.hitLeft;
       if (!overlaps) continue;
-      if (player.y >= obstacle.h - 8) continue;
+      if (player.y >= obstacle.h - cfg.clearance) continue;
       obstacle.hit = true;
       if (state.invuln <= 0) damage();
       if (state.phase !== 'running') return;
@@ -676,9 +748,9 @@
 
     for (const seal of plan.seals) {
       if (seal.taken) continue;
-      if (Math.abs(seal.x - playerWorld) > 32) continue;
+      if (Math.abs(seal.x - playerWorld) > cfg.sealX) continue;
       const centerY = player.y + 52;
-      if (Math.abs(seal.h - centerY) > 62) continue;
+      if (Math.abs(seal.h - centerY) > cfg.sealY) continue;
       seal.taken = true;
       state.seals++;
       updateHud();
@@ -1786,6 +1858,9 @@
      Events
      ------------------------------------------------------------- */
   function initEvents() {
+    $$('[data-ride-mode]', els.root).forEach((button) => {
+      button.addEventListener('click', () => setMode(button.dataset.rideMode));
+    });
     els.start.addEventListener('click', startRide);
     els.next.addEventListener('click', nextAfterStation);
     els.again.addEventListener('click', startRide);
@@ -1877,6 +1952,7 @@
   resetRun();
   setOverlay('idle');
   refreshBestLabels();
+  syncModeUI();
   syncSound();
   initEvents();
 
@@ -1887,10 +1963,14 @@
     get maxSeals() { return maxSeals; },
     get legs() { return legs; },
     get visible() { return rideVisible; },
+    get mode() { return mode; },
+    get modes() { return MODES; },
+    get best() { return best; },
     start: startRide,
     jump: jump,
     pause: pauseRide,
     resume: resumeRide,
+    setMode: setMode,
     toAtlas: goAtlas
   };
 })();

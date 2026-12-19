@@ -7,13 +7,13 @@
   <meta name="theme-color" content="#0e211d">
   <title>一纸长安 · 用史料走一段唐史</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%239c2e22'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='serif' font-size='40' fill='%23f6ecd4'%3E纸%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/base.css?v=ride1">
-  <link rel="stylesheet" href="assets/sections.css?v=ride1">
-  <link rel="stylesheet" href="assets/longread.css?v=ride1">
-  <link rel="stylesheet" href="assets/responsive.css?v=ride1">
-  <link rel="stylesheet" href="assets/slide.css?v=ride1">
-  <link rel="stylesheet" href="assets/courier.css?v=ride1">
-  <link rel="stylesheet" href="assets/experience.css?v=ride1">
+  <link rel="stylesheet" href="assets/base.css?v=ride2">
+  <link rel="stylesheet" href="assets/sections.css?v=ride2">
+  <link rel="stylesheet" href="assets/longread.css?v=ride2">
+  <link rel="stylesheet" href="assets/responsive.css?v=ride2">
+  <link rel="stylesheet" href="assets/slide.css?v=ride2">
+  <link rel="stylesheet" href="assets/courier.css?v=ride2">
+  <link rel="stylesheet" href="assets/experience.css?v=ride2">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -409,12 +409,12 @@
           <div class="ride" id="ride" data-phase="idle">
             <div class="ride__bar">
               <div class="ride-leg">
-                <span class="ride-label">驿程 <b id="rideLegNo">01 / 07</b></span>
+                <span class="ride-label">驿程 <b id="rideLegNo">01 / 07</b><span class="ride-mode-tag" id="rideModeTag">从容</span></span>
                 <strong id="rideLegName">长安 → 商州</strong>
               </div>
               <div class="ride-stat ride-stat--hearts">
                 <span class="ride-label">马力</span>
-                <strong class="ride-hearts" id="rideHearts" aria-label="马力 3 匹"><i>馬</i><i>馬</i><i>馬</i></strong>
+                <strong class="ride-hearts" id="rideHearts" aria-label="马力 5 / 5 匹"><i>馬</i><i>馬</i><i>馬</i><i>馬</i><i>馬</i></strong>
               </div>
               <div class="ride-stat ride-stat--seals">
                 <span class="ride-label">驿印</span>
@@ -436,10 +436,19 @@
                   <p class="ride-card__eyebrow">元和十年 · 江州线</p>
                   <h4>八驿，一纸，一匹马</h4>
                   <p class="ride-card__lede">不是答题。这一次，缰绳在你手里。</p>
+                  <div class="ride-pace" role="group" aria-label="行路节奏">
+                    <span class="ride-pace__label">行路节奏</span>
+                    <button type="button" class="ride-pace__btn is-active" data-ride-mode="easy" aria-pressed="true">
+                      <b>从容</b><small>五心 · 更宽容 · 推荐</small>
+                    </button>
+                    <button type="button" class="ride-pace__btn" data-ride-mode="hard" aria-pressed="false">
+                      <b>按程</b><small>三心 · 原速 · 挑战</small>
+                    </button>
+                  </div>
                   <ul class="ride-howto" id="rideHowTo">
-                    <li><b>跃</b><span>空格 / ↑ / 轻点画面<br>空中还能再跃一次</span></li>
+                    <li><b>跃</b><span>空格 / ↑ / W / 轻点画面<br>空中还能再跃一次</span></li>
                     <li><b>收</b><span>掠过朱砂「驿印」<br>每一枚都记进总账</span></li>
-                    <li><b>护</b><span>三心马力，惊马即损<br>到驿歇口气，可补一匹</span></li>
+                    <li><b>护</b><span>从容五心，按程三心<br>到驿歇口气，可补马力</span></li>
                     <li><b>抵</b><span>从长安到江州共七程<br>抵驿才展开史料札记</span></li>
                   </ul>
                   <div class="ride-card__act">
@@ -520,7 +529,7 @@
               <span class="ride-best" id="rideBestFoot">最佳 · 尚无记录</span>
               <button type="button" class="ride-jump" id="rideJump" aria-label="跃起" hidden><span>跃</span></button>
             </div>
-            <p class="ride__fineprint"><span>说明</span> 游戏机制（七程、三心马力、二段跃、驿印与计分）为玩法设计；驿路走势、史料引文和按语各有出处，点“据”可读原文。</p>
+            <p class="ride__fineprint"><span>说明</span> 游戏机制（七程、双档马力、二段跃、驿印与计分）为玩法设计；驿路走势、史料引文和按语各有出处，点“据”可读原文。</p>
             <p class="ride__a11y" id="rideStatus" role="status" aria-live="polite"></p>
           </div>
         </section>
@@ -829,11 +838,11 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <noscript><p class="no-js">本站的算程、年表、词条与答题需要 JavaScript 才能展开；史料引文本身都是页面内的普通文本。</p></noscript>
 
-  <script src="assets/data.js?v=ride1"></script>
-  <script src="assets/app.js?v=ride1"></script>
-  <script src="assets/slide.js?v=ride1"></script>
-  <script src="assets/courier.js?v=ride1"></script>
-  <script src="assets/experience.js?v=ride1"></script>
-  <script src="assets/cursor.js?v=ride1"></script>
+  <script src="assets/data.js?v=ride2"></script>
+  <script src="assets/app.js?v=ride2"></script>
+  <script src="assets/slide.js?v=ride2"></script>
+  <script src="assets/courier.js?v=ride2"></script>
+  <script src="assets/experience.js?v=ride2"></script>
+  <script src="assets/cursor.js?v=ride2"></script>
 </body>
 </html>
