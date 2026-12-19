@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="一纸长安：一道诏令的路程、一个人的仕途、官名小词典、看图识品级、五篇灯下长读、官衔拆解与史典古籍。每条关键判断都能回到原文。">
+  <meta name="description" content="一纸长安：一道诏令的路程、一个人的仕途、官名小词典、看图识品级、五篇灯下长读、官衔拆解与史典古籍。每条关键判断都能回到原文，还能亲手驾马闯过七程唐驿动作游戏《一纸通关》。">
   <meta name="theme-color" content="#0e211d">
   <title>一纸长安 · 用史料走一段唐史</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%239c2e22'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='serif' font-size='40' fill='%23f6ecd4'%3E纸%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/base.css">
-  <link rel="stylesheet" href="assets/sections.css">
-  <link rel="stylesheet" href="assets/longread.css">
-  <link rel="stylesheet" href="assets/responsive.css">
-  <link rel="stylesheet" href="assets/slide.css">
-  <link rel="stylesheet" href="assets/courier.css">
-  <link rel="stylesheet" href="assets/experience.css">
+  <link rel="stylesheet" href="assets/base.css?v=ride1">
+  <link rel="stylesheet" href="assets/sections.css?v=ride1">
+  <link rel="stylesheet" href="assets/longread.css?v=ride1">
+  <link rel="stylesheet" href="assets/responsive.css?v=ride1">
+  <link rel="stylesheet" href="assets/slide.css?v=ride1">
+  <link rel="stylesheet" href="assets/courier.css?v=ride1">
+  <link rel="stylesheet" href="assets/experience.css?v=ride1">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -224,7 +224,7 @@
             <p class="kicker kicker--gold">第一问 / 行程</p>
             <h2 id="routeTitle">一道诏令的路程</h2>
           </div>
-          <p class="lede">一纸诏令离了长安，要走多少天？先别急着背一个数字——选个目的地，换一档速度，再对一对古书上的里程；滑到下方，还能拖动舆图、玩一局《一纸通关》。</p>
+          <p class="lede">一纸诏令离了长安，要走多少天？先别急着背一个数字——选个目的地，换一档速度，再对一对古书上的里程；滑到下方，还能拖动舆图，再亲手掌缰跑一趟《一纸通关》。</p>
         </header>
 
         <div class="route-jumps reveal" aria-label="本章互动入口">
@@ -393,74 +393,136 @@
           </div>
         </section>
 
-        <!-- 原创游艺 · 一纸通关：规则有情节，史料有出处 -->
+        <!-- 原创游艺 · 一纸通关：可操控的八站驿路 -->
         <section class="courier reveal" id="courierGame" aria-labelledby="courierTitle">
           <header class="courier__head">
             <div class="courier__head-title">
               <p class="kicker kicker--gold">游艺 · 一纸通关</p>
-              <h3 id="courierTitle">八日，把这纸文书送到江州</h3>
+              <h3 id="courierTitle">八站，把这纸文书送到江州</h3>
             </div>
             <div class="courier__head-copy">
-              <p>你是元和十年的无名驿使。符契只写终点，不写走法：每天多赶一驿，还是歇下来换马？八日之内到江州，余下的日程和马匹都算你的程功。</p>
-              <p class="courier__fiction">关卡剧情为虚构；驿制、日程与罚则，各有出处。</p>
+              <p>元和十年的无名驿使，符契只写终点江州，不写怎么走。这一次，路要你自己赶：纵马、跃障、收印，七程之后把文书递进江州驿。</p>
+              <p class="courier__fiction">玩法为游艺；驿名、线路与札记引文，各有出处。</p>
             </div>
           </header>
 
-          <div class="courier__board">
-            <div class="courier__stage">
-              <div class="courier__hud" aria-label="行程状态">
-                <div class="courier-stat"><span>已行日程</span><strong><b id="courierDay">0</b><i> / 8 日</i></strong></div>
-                <div class="courier-stat"><span>马力</span><strong class="courier-horse" id="courierHorse" aria-label="马力 3 匹">●●●</strong></div>
-                <div class="courier-stat"><span>程功</span><strong><b id="courierMerit">0</b></strong></div>
-                <div class="courier-stat courier-stat--best"><span>最佳</span><strong id="courierBest">未启程</strong></div>
+          <div class="ride" id="ride" data-phase="idle">
+            <div class="ride__bar">
+              <div class="ride-leg">
+                <span class="ride-label">驿程 <b id="rideLegNo">01 / 07</b></span>
+                <strong id="rideLegName">长安 → 商州</strong>
               </div>
-              <div class="courier__map-frame">
-                <div class="courier__map-top">
-                  <span>江州线 · 八站</span>
-                  <span id="courierMapNote">长安 → 江州</span>
-                  <span class="courier__map-swipe">左右滑动看全图</span>
-                </div>
-                <div class="courier__map-scroll">
-                  <svg class="map map--courier" id="courierMap" viewBox="170 105 500 300" role="img" aria-label="长安到江州的关卡路线图，共八站"></svg>
-                </div>
-                <div class="courier__map-key" aria-hidden="true">
-                  <span><i class="courier-key-dot"></i>已过</span>
-                  <span><i class="courier-key-ring"></i>所在</span>
-                  <span>站点按今地经纬示意</span>
-                </div>
+              <div class="ride-stat ride-stat--hearts">
+                <span class="ride-label">马力</span>
+                <strong class="ride-hearts" id="rideHearts" aria-label="马力 3 匹"><i>馬</i><i>馬</i><i>馬</i></strong>
               </div>
-              <div class="courier__daybar" id="courierDaybar" aria-hidden="true"></div>
-              <div class="courier__stage-foot">
-                <button type="button" class="courier__atlas-link" id="courierAtlasLink">在舆图上打开这一站 ↗</button>
-                <details class="courier__rules">
-                  <summary>怎么玩 · 三条规则</summary>
-                  <div class="courier__rules-body">
-                    <p><b>一</b>　每天从「按程」「兼行」「歇驿」里选一策。按程走一驿；兼行赶两驿，但要多耗马力；歇驿换马耗一日，把马力回满。</p>
-                    <p><b>二</b>　八日之内到江州为达。马力不够时，只能先歇驿；兼行会跳过中间站的「驿丞问」，也就少得程功。</p>
-                    <p><b>三</b>　程功来自行路与答问。抵达后按「余日 × 2 + 马力 × 2 + 程功」结算；最佳成绩只存在你的浏览器里。</p>
-                  </div>
-                </details>
+              <div class="ride-stat ride-stat--seals">
+                <span class="ride-label">驿印</span>
+                <strong><b id="rideSeals">0</b><i> / <span id="rideSealMax">0</span></i></strong>
+              </div>
+              <div class="ride-tools">
+                <button type="button" class="ride-tool" id="rideSound" aria-label="关闭音效" aria-pressed="true">♪</button>
+                <button type="button" class="ride-tool" id="ridePause" aria-label="暂停游戏" disabled>Ⅱ</button>
               </div>
             </div>
 
-            <aside class="courier__sheet" id="courierSheet" aria-live="polite">
-              <div class="courier__sheet-top">
-                <span class="courier__scene-kicker" id="courierSceneKicker">启程 · 长安</span>
-                <span class="courier__sheet-no" id="courierSheetNo">01 / 08</span>
-              </div>
-              <h4 id="courierSheetTitle" tabindex="-1">受命</h4>
-              <p class="courier__sheet-text" id="courierSheetText"></p>
-              <div class="courier__choices" id="courierChoices"></div>
-              <div class="courier__source" id="courierSource" hidden></div>
-              <div class="courier__sheet-foot">
-                <span>键盘 1 / 2 / 3 也可出牌</span>
-                <button type="button" class="text-btn courier__reset" id="courierReset">重接一令</button>
-              </div>
-            </aside>
-          </div>
+            <div class="ride__trail" id="rideTrail" aria-hidden="true"></div>
 
-          <p class="courier__fineprint"><span>游戏说明</span> 关卡里的路线与对白是玩法设计，不是唐代某一次真实的送信记录。里程、驿制、程限和罚则的原文，可点开文中「据」字核对。</p>
-          <p class="sr-only" role="status" id="courierStatus"></p>
+            <div class="ride__stage" id="rideStage">
+              <canvas class="ride__canvas" id="rideCanvas" tabindex="0" role="application" aria-label="驿路疾行动作游戏：驿使在群山之间纵马前行。按空格、上箭头或点击画面跃起，空中可再跃一次。"></canvas>
+
+              <div class="ride__overlay ride__overlay--intro" id="rideIntro">
+                <div class="ride-card ride-card--intro">
+                  <p class="ride-card__eyebrow">元和十年 · 江州线</p>
+                  <h4>八驿，一纸，一匹马</h4>
+                  <p class="ride-card__lede">不是答题。这一次，缰绳在你手里。</p>
+                  <ul class="ride-howto" id="rideHowTo">
+                    <li><b>跃</b><span>空格 / ↑ / 轻点画面<br>空中还能再跃一次</span></li>
+                    <li><b>收</b><span>掠过朱砂「驿印」<br>每一枚都记进总账</span></li>
+                    <li><b>护</b><span>三心马力，惊马即损<br>到驿歇口气，可补一匹</span></li>
+                    <li><b>抵</b><span>从长安到江州共七程<br>抵驿才展开史料札记</span></li>
+                  </ul>
+                  <div class="ride-card__act">
+                    <button type="button" class="ride-btn ride-btn--primary" id="rideStart">执鞭启程 <span aria-hidden="true">→</span></button>
+                    <span class="ride-best" id="rideBestIntro">最佳 · 尚无记录</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ride__overlay ride__overlay--stop" id="rideStop" hidden>
+                <div class="ride-card ride-stop-card">
+                  <p class="ride-card__eyebrow" id="rideStopMeta">第一日 · 抵商州</p>
+                  <h4 id="rideStopTitle">商州驿</h4>
+                  <p class="ride-stop__scene" id="rideStopScene"></p>
+                  <div class="ride-stop__note">
+                    <span class="ride-stop__tag">驿记</span>
+                    <p id="rideStopNote"></p>
+                  </div>
+                  <div class="ride-stop__cites" id="rideStopCites"></div>
+                  <div class="ride-stop__act">
+                    <button type="button" class="ride-btn ride-btn--red" id="rideNext">继续赶路 <span aria-hidden="true">→</span></button>
+                    <button type="button" class="ride-link" id="rideStopAtlas">在舆图上读这一站 ↗</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ride__overlay ride__overlay--pause" id="ridePaused" hidden>
+                <div class="ride-card">
+                  <p class="ride-card__eyebrow">暂系缰绳</p>
+                  <h4>歇一口气</h4>
+                  <p class="ride-card__lede">驿路还在原地。回程后，从这一鞭继续。</p>
+                  <div class="ride-card__act">
+                    <button type="button" class="ride-btn ride-btn--primary" id="rideResume">继续行路 <span aria-hidden="true">→</span></button>
+                    <button type="button" class="ride-link" id="rideReset">回到卷首重走</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ride__overlay ride__overlay--fail" id="rideFail" hidden>
+                <div class="ride-card">
+                  <p class="ride-card__eyebrow">马力已尽</p>
+                  <h4>文书未失，马已惊退</h4>
+                  <p class="ride-card__lede" id="rideFailText">在驿前换过一匹新马，从头再走这一程。</p>
+                  <div class="ride-card__act">
+                    <button type="button" class="ride-btn ride-btn--primary" id="rideRetry">从这一驿重来 <span aria-hidden="true">↺</span></button>
+                    <button type="button" class="ride-link" id="rideFailHome">回到启程</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ride__overlay ride__overlay--result" id="rideResult" hidden>
+                <div class="ride-card ride-card--result">
+                  <p class="ride-card__eyebrow">抵江州 · 文书递达</p>
+                  <h4>一纸通关</h4>
+                  <p class="ride-result__sub" id="rideResultTitle">及程驿使</p>
+                  <div class="ride-result__score">
+                    <span>驿路程功</span>
+                    <strong id="rideFinalScore">0</strong>
+                  </div>
+                  <dl class="ride-result__stats">
+                    <div><dt>收印</dt><dd id="rideFinalSeals">0 / 0</dd></div>
+                    <div><dt>余马</dt><dd id="rideFinalHorse">0 / 3</dd></div>
+                    <div><dt>惊马</dt><dd id="rideFinalHits">0</dd></div>
+                  </dl>
+                  <p class="ride-result__best" id="rideFinalBest"></p>
+                  <p class="ride-result__quote">“江州，浔阳。上。”<small>《元和郡县图志》卷二十八 · 江州条</small></p>
+                  <div class="ride-stop__cites" id="rideFinalCites"></div>
+                  <div class="ride-card__act">
+                    <button type="button" class="ride-btn ride-btn--primary" id="rideAgain">再走一程 <span aria-hidden="true">↺</span></button>
+                    <button type="button" class="ride-link" id="rideResultAtlas">在舆图上读这八站 ↗</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ride__foot">
+              <p class="ride-hint"><kbd>空格</kbd><kbd>↑</kbd> 跃起 <span class="ride-hint__sep">·</span> 空中可再跃 <span class="ride-hint__sep">·</span> 也可点画面 / 点「跃」</p>
+              <span class="ride-best" id="rideBestFoot">最佳 · 尚无记录</span>
+              <button type="button" class="ride-jump" id="rideJump" aria-label="跃起" hidden><span>跃</span></button>
+            </div>
+            <p class="ride__fineprint"><span>说明</span> 游戏机制（七程、三心马力、二段跃、驿印与计分）为玩法设计；驿路走势、史料引文和按语各有出处，点“据”可读原文。</p>
+            <p class="ride__a11y" id="rideStatus" role="status" aria-live="polite"></p>
+          </div>
         </section>
       </div>
     </section>
@@ -767,11 +829,11 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <noscript><p class="no-js">本站的算程、年表、词条与答题需要 JavaScript 才能展开；史料引文本身都是页面内的普通文本。</p></noscript>
 
-  <script src="assets/data.js"></script>
-  <script src="assets/app.js"></script>
-  <script src="assets/slide.js"></script>
-  <script src="assets/courier.js"></script>
-  <script src="assets/experience.js"></script>
-  <script src="assets/cursor.js"></script>
+  <script src="assets/data.js?v=ride1"></script>
+  <script src="assets/app.js?v=ride1"></script>
+  <script src="assets/slide.js?v=ride1"></script>
+  <script src="assets/courier.js?v=ride1"></script>
+  <script src="assets/experience.js?v=ride1"></script>
+  <script src="assets/cursor.js?v=ride1"></script>
 </body>
 </html>

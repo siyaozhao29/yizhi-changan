@@ -48,7 +48,8 @@
     ['.slide-dock__btn', '翻'],
     ['.slide-dock__range, .career-scrub__range, .palette__range', '移'],
     ['.dress-option, .palette__swatch', '选'],
-    ['.courier-choice', '行'],
+    ['.ride-btn, .ride-link, .ride-tool, .ride-jump', '行'],
+    ['.ride__stage', '跃'],
     ['.atlas-node, .atlas-place-btn, .atlas-layer, .atlas-zoom__btn, .atlas-reset', '览'],
     ['.atlas-viewport, .atlas-stage', '拖'],
     ['.cite-chip, [data-cite]', '引']
@@ -86,7 +87,7 @@
 
     const interactive = target ? target.closest(
       'a, button, summary, label, select, input[type="range"], [role="button"], ' +
-      '.atlas-node, .atlas-place-btn, .palette__swatch, .dress-option, .courier-choice, .atlas-viewport, .atlas-stage'
+      '.atlas-node, .atlas-place-btn, .palette__swatch, .dress-option, .ride__stage, .atlas-viewport, .atlas-stage'
     ) : null;
 
     if (!interactive) {
