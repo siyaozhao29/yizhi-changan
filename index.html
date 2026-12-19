@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="一纸长安：一道诏令的路程、一个人的仕途、官名小词典、看图识品级、史典古籍。每条关键判断都能回到原文。">
+  <meta name="description" content="一纸长安：一道诏令的路程、一个人的仕途、官名小词典、看图识品级、五篇灯下长读、官衔拆解与史典古籍。每条关键判断都能回到原文。">
   <meta name="theme-color" content="#0e211d">
   <title>一纸长安 · 用史料走一段唐史</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%239c2e22'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='serif' font-size='40' fill='%23f6ecd4'%3E纸%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/base.css">
   <link rel="stylesheet" href="assets/sections.css">
+  <link rel="stylesheet" href="assets/longread.css">
   <link rel="stylesheet" href="assets/responsive.css">
   <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -27,7 +28,8 @@
       <a href="#career" data-nav="career"><span>02</span>仕途</a>
       <a href="#lexicon" data-nav="lexicon"><span>03</span>词典</a>
       <a href="#ranks" data-nav="ranks"><span>04</span>衣冠</a>
-      <a href="#library" data-nav="library"><span>05</span>古籍</a>
+      <a href="#longread" data-nav="longread"><span>05</span>长读</a>
+      <a href="#library" data-nav="library"><span>06</span>古籍</a>
       <a href="#evidence" data-nav="evidence"><span>终</span>依据</a>
     </nav>
 
@@ -162,7 +164,7 @@
         <ul class="hero__stats">
           <li><b>01</b><span>道诏令</span><small>3030 里，按里程算一程</small></li>
           <li><b>18</b><span>个停靠点</span><small>从 800 到 842，一条仕途</small></li>
-          <li><b id="statSources">6</b><span>部古籍</span><small>原文、卷次与按语，一点就开</small></li>
+          <li><b id="statSources">6</b><span>部古籍</span><small>14 篇选读，原文、卷次与按语，一点就开</small></li>
         </ul>
       </div>
       <a class="hero__scroll" href="#premise"><span>沿着史料往下读</span><i aria-hidden="true"></i></a>
@@ -178,7 +180,7 @@
           </div>
           <div class="premise__copy reveal" style="--d:100ms">
             <p>我们习惯把历史读成结论：某年某人做了什么，某官几品，某地多远。但结论之前的纸页，往往更值得看——它写了什么，没写什么，又是谁在写。</p>
-            <p>“一纸长安”不是一张伪造的唐代地图，也不是替你编好的故事。它只是把几页古书摊开：沿着一条路算一算，跟着一个人走一走，再去查一个官名、辨一种颜色、翻一篇原文。五处可动手，每一处都留了“据”的口子。</p>
+            <p>“一纸长安”不是一张伪造的唐代地图，也不是替你编好的故事。它只是把几页古书摊开：沿着一条路算一算，跟着一个人走一走，再去查一个官名、辨一种颜色、拆一枚官衔、读一则长札、翻一篇原文。七道入口，每一处都留了“据”的口子。</p>
             <p class="premise__sign">愿你在某一页停下，问一句：<em>这是真的吗？依据呢？</em></p>
           </div>
         </div>
@@ -198,12 +200,14 @@
           </article>
         </div>
 
-        <nav class="premise__toc reveal" aria-label="五处互动入口">
+        <nav class="premise__toc reveal" aria-label="七处互动入口">
           <a href="#route"><span>01</span>算一程</a>
           <a href="#career"><span>02</span>走一遭</a>
           <a href="#lexicon"><span>03</span>查一词</a>
           <a href="#ranks"><span>04</span>猜一题</a>
-          <a href="#library"><span>05</span>翻一页</a>
+          <a href="#longread"><span>05</span>读一札</a>
+          <a href="#titlelab"><span>06</span>拆一衔</a>
+          <a href="#library"><span>07</span>翻一页</a>
         </nav>
       </div>
     </section>
@@ -459,13 +463,51 @@
       </div>
     </section>
 
-    <!-- 伍 · 史典古籍 -->
+    <!-- 伍 · 灯下长读 -->
+    <section class="section section--longread" id="longread" aria-labelledby="longreadTitle">
+      <div class="container">
+        <header class="section-head section-head--dark reveal">
+          <div class="chapter-no">伍<span>05 · LONG READ</span></div>
+          <div>
+            <p class="kicker kicker--gold">第五问 / 读</p>
+            <h2 id="longreadTitle">灯下读五则</h2>
+          </div>
+          <p class="lede">有些问题不能只靠一个数字回答。这里把五段史料摊开，慢慢读：读目、旁批、原文，都可以点开。</p>
+        </header>
+
+        <div class="longread-layout">
+          <aside class="longread-index reveal" aria-label="灯下长读篇目">
+            <div class="longread-progress">
+              <div class="longread-progress__meta"><span>灯下进度</span><strong id="longreadProgress">已读 0 / 5</strong></div>
+              <div class="longread-progress__bar"><span id="longreadProgressBar"></span></div>
+            </div>
+            <div class="longread-list" id="longreadList" aria-label="五则长读"></div>
+            <p class="longread-index__note">读过的篇目会记在这台设备里；清掉浏览器数据则重新开始。</p>
+          </aside>
+          <article class="longread-reader reveal" id="longreadReader" aria-live="polite" style="--d:100ms"></article>
+        </div>
+
+        <div class="titlelab reveal" id="titlelab" aria-labelledby="titlelabTitle">
+          <div class="titlelab__intro">
+            <div>
+              <p class="kicker kicker--gold">拆衔台 / 官衔不是同一种东西</p>
+              <h3 id="titlelabTitle">同一串官衔，拆开看</h3>
+            </div>
+            <p>本官、兼职、差遣、宰相名义——点一枚官衔，看看它在制度里站在哪一层。</p>
+          </div>
+          <div class="titlelab__rail" id="titlelabRail" role="group" aria-label="选择官衔，查看它的制度层次"></div>
+          <div class="titlelab__stage" id="titlelabPanel" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 陸 · 史典古籍 -->
     <section class="section section--library" id="library" aria-labelledby="libraryTitle">
       <div class="container">
         <header class="section-head reveal">
-          <div class="chapter-no">伍<span>05 · LIBRARY</span></div>
+          <div class="chapter-no">陸<span>06 · LIBRARY</span></div>
           <div>
-            <p class="kicker kicker--red">第五问 / 书</p>
+            <p class="kicker kicker--red">第六问 / 书</p>
             <h2 id="libraryTitle">史典古籍</h2>
           </div>
           <p class="lede">原文不是装饰。这里把本站用到的几段古籍抽出来，配上“读法”和“它在回答什么”。可以按类别翻，也可以搜一个词。</p>

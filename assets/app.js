@@ -30,6 +30,33 @@
   };
   const citeChips = (ids) => (ids || []).map((id) => citeChip(id)).join('');
 
+  /* A light-weight page-turn: the new content is in the DOM immediately;
+     this only layers a short 3-D settling motion and a paper sweep on top. */
+  const turnTimeline = new WeakMap();
+  function turnPage(element, direction = 1) {
+    if (!element || prefersReduced) return;
+    const previous = turnTimeline.get(element);
+    if (previous) {
+      window.clearTimeout(previous.timer);
+      if (previous.sweep && previous.sweep.parentNode) previous.sweep.remove();
+    }
+    element.classList.remove('is-turning');
+    element.classList.add('turn-page');
+    void element.offsetWidth;
+    element.dataset.turn = direction < 0 ? 'prev' : 'next';
+    const sweep = document.createElement('span');
+    sweep.className = 'turn-sweep';
+    sweep.setAttribute('aria-hidden', 'true');
+    element.appendChild(sweep);
+    element.classList.add('is-turning');
+    const timer = window.setTimeout(() => {
+      element.classList.remove('is-turning');
+      if (sweep.parentNode) sweep.remove();
+      turnTimeline.delete(element);
+    }, 790);
+    turnTimeline.set(element, { timer, sweep });
+  }
+
   /* ---------------------------------------------------------
      Header, navigation, reveal, reading progress
      --------------------------------------------------------- */
@@ -702,7 +729,7 @@
       '</div></div>';
   }
 
-  function renderCareerDetail() {
+  function renderCareerDetail(direction = 0) {
     if (!careerEls.detail) return;
     const event = careerEvents[careerIndex];
     careerEls.detail.classList.remove('is-refresh');
@@ -711,12 +738,19 @@
     careerEls.detail.dataset.index = String(careerIndex + 1).padStart(2, '0');
     careerEls.detail.innerHTML = careerDetailMarkup(event);
     careerEls.detail.classList.add('is-refresh');
+    if (direction) turnPage(careerEls.detail, direction);
     window.setTimeout(() => careerEls.detail.classList.remove('is-refresh'), 720);
   }
 
   function setCareerIndex(index, options = {}) {
     const n = careerEvents.length;
-    careerIndex = ((index % n) + n) % n;
+    const previousIndex = careerIndex;
+    const nextIndex = ((index % n) + n) % n;
+    let direction = Number(options.direction) || 0;
+    if (!direction && !options.initial && nextIndex !== previousIndex) {
+      direction = index > previousIndex || (previousIndex === n - 1 && nextIndex === 0) ? 1 : -1;
+    }
+    careerIndex = nextIndex;
     const event = careerEvents[careerIndex];
     const place = D.route.places[event.place];
     if (careerEls.nowPlace) careerEls.nowPlace.textContent = place ? place.name : event.placeName;
@@ -724,7 +758,7 @@
     if (careerEls.nowYear) careerEls.nowYear.textContent = event.year;
     updateCareerMap();
     updateCareerTimeline();
-    renderCareerDetail();
+    renderCareerDetail(direction);
     if (options.scroll && window.matchMedia && window.matchMedia('(max-width: 1000px)').matches) {
       const detailTop = careerEls.detail.getBoundingClientRect().top + window.scrollY -
         ((header ? header.offsetHeight : 0) + 16);
@@ -786,12 +820,13 @@
     });
   }
 
-  function renderLexDetail(item) {
+  function renderLexDetail(item, direction = 0) {
     if (!lexEls.detail) return;
     if (!item) {
       lexEls.detail.innerHTML = '<div class="lex-empty"><div><strong>查不到这个词</strong>' +
         '<p>换一个字，或把类别放宽到“全部”。<br>这里收的是理解本站所需的官名，不是唐代全部职官。</p>' +
         '<button type="button" class="text-btn" data-lex-reset>清一清搜索条件</button></div></div>';
+      if (direction) turnPage(lexEls.detail, direction);
       return;
     }
     const watermark = Array.from(item.name)[0] || '官';
@@ -810,6 +845,7 @@
       (item.note ? '<p class="lex-detail__note"><span>按</span>' + esc(item.note) + '</p>' : '') +
       '<div class="lex-detail__foot"><div class="lex-detail__cites">' + citeChips(item.cites) + '</div>' +
       '<span class="lex-detail__hint">点“据”看原文</span></div>';
+    if (direction) turnPage(lexEls.detail, direction);
   }
 
   function renderLexAll(options = {}) {
@@ -832,7 +868,7 @@
       ).join('')
       : '<p class="no-results" style="padding:26px 6px;text-align:center;color:var(--ink-faint);font-size:13px">没有匹配的词条。</p>';
     const selected = D.glossary.find((item) => item.id === lexState.selectedId) || null;
-    renderLexDetail(selected);
+    renderLexDetail(selected, Number(options.turn) || 0);
     if (options.focusId && lexEls.list) {
       const fresh = $$('.lex-item', lexEls.list).find((btn) => btn.dataset.lexId === options.focusId);
       if (fresh) fresh.focus({ preventScroll: true });
@@ -860,8 +896,12 @@
     lexEls.list.addEventListener('click', (event) => {
       const btn = event.target.closest('.lex-item');
       if (!btn) return;
+      const ids = $$('.lex-item', lexEls.list).map((item) => item.dataset.lexId);
+      const from = ids.indexOf(lexState.selectedId);
+      const to = ids.indexOf(btn.dataset.lexId);
+      const direction = to === from ? 0 : (to > from ? 1 : -1);
       lexState.selectedId = btn.dataset.lexId;
-      renderLexAll({ focusId: btn.dataset.lexId });
+      renderLexAll({ focusId: btn.dataset.lexId, turn: direction });
     });
     lexEls.detail.addEventListener('click', (event) => {
       if (!event.target.closest('[data-lex-reset]')) return;
@@ -883,7 +923,8 @@
     mount: $('#dressFigureMount'), alt: $('#dressAlt'), clue: $('#dressClue'),
     question: $('#dressQuestion'), options: $('#dressOptions'), feedback: $('#dressFeedback'),
     actions: $('#dressActions'), next: $('#dressNext'), restart: $('#dressRestart'),
-    progress: $('#dressProgressBar'), score: $('#dressScore'), counter: $('#dressCounter')
+    progress: $('#dressProgressBar'), score: $('#dressScore'), counter: $('#dressCounter'),
+    stage: $('.dress-stage')
   };
 
   function dressSvgMarkup(rank) {
@@ -1047,13 +1088,14 @@
     if (dressEls.progress) dressEls.progress.style.width = '100%';
   }
 
-  function startDressRound() {
+  function startDressRound(animate = false) {
     dressState.order = shuffledRanks();
     dressState.index = 0;
     dressState.correct = 0;
     dressState.answered = false;
     dressState.completed = false;
     renderDressQuestion();
+    if (animate) turnPage(dressEls.stage, 1);
   }
 
   function initDress() {
@@ -1067,12 +1109,14 @@
       if (dressState.index < dressRanks.length - 1) {
         dressState.index += 1;
         renderDressQuestion();
+        turnPage(dressEls.stage, 1);
       } else {
         showDressResult();
+        turnPage(dressEls.stage, 1);
       }
     });
-    if (dressEls.restart) dressEls.restart.addEventListener('click', startDressRound);
-    startDressRound();
+    if (dressEls.restart) dressEls.restart.addEventListener('click', () => startDressRound(true));
+    startDressRound(false);
   }
 
   /* ---------------------------------------------------------
@@ -1112,12 +1156,13 @@
     });
   }
 
-  function renderLibraryReader(item) {
+  function renderLibraryReader(item, direction = 0) {
     if (!libraryEls.reader) return;
     if (!item) {
       libraryEls.reader.innerHTML = '<div class="library-empty"><strong>这一页暂时空着</strong>' +
         '<p>换个关键词，或放宽类别。</p>' +
         '<button type="button" class="text-btn" data-lib-reset>清空搜索与筛选</button></div>';
+      if (direction) turnPage(libraryEls.reader, direction);
       return;
     }
     libraryEls.reader.innerHTML =
@@ -1132,6 +1177,7 @@
       '<p class="library-reader__gloss">' + esc(item.gloss) + '</p>' +
       '<div class="library-reader__use"><span>它在回答什么：</span>' + esc(item.use) + '</div>' +
       '<div class="library-reader__cites">' + citeChips(item.cites) + '</div>';
+    if (direction) turnPage(libraryEls.reader, direction);
   }
 
   function renderLibraryAll(options = {}) {
@@ -1155,7 +1201,7 @@
       ).join('')
       : '<p class="no-results" style="padding:26px 6px;text-align:center;color:var(--ink-faint);font-size:13px">这几本书里暂时找不到。</p>';
     const selected = D.library.find((item) => item.id === libraryState.selectedId) || null;
-    renderLibraryReader(selected);
+    renderLibraryReader(selected, Number(options.turn) || 0);
     if (options.focusId && libraryEls.list) {
       const fresh = $$('.library-item', libraryEls.list).find((btn) => btn.dataset.libId === options.focusId);
       if (fresh) fresh.focus({ preventScroll: true });
@@ -1178,8 +1224,12 @@
     libraryEls.list.addEventListener('click', (event) => {
       const btn = event.target.closest('.library-item');
       if (!btn) return;
+      const ids = $$('.library-item', libraryEls.list).map((item) => item.dataset.libId);
+      const from = ids.indexOf(libraryState.selectedId);
+      const to = ids.indexOf(btn.dataset.libId);
+      const direction = to === from ? 0 : (to > from ? 1 : -1);
       libraryState.selectedId = btn.dataset.libId;
-      renderLibraryAll({ focusId: btn.dataset.libId });
+      renderLibraryAll({ focusId: btn.dataset.libId, turn: direction });
     });
     libraryEls.reader.addEventListener('click', (event) => {
       if (!event.target.closest('[data-lib-reset]')) return;
@@ -1195,10 +1245,277 @@
         return;
       }
       const pick = results[Math.floor(Math.random() * results.length)];
+      const previous = D.library.findIndex((item) => item.id === libraryState.selectedId);
+      const next = D.library.findIndex((item) => item.id === pick.id);
       libraryState.selectedId = pick.id;
-      renderLibraryAll({ focusId: pick.id });
+      renderLibraryAll({ focusId: pick.id, turn: next < previous ? -1 : 1 });
     });
     renderLibraryAll();
+  }
+
+  /* ---------------------------------------------------------
+     05 · Five close readings and the title lab
+     --------------------------------------------------------- */
+  const longreadReadKey = 'yzca-longread-read-v1';
+  const longreadValidIds = new Set(D.longread.map((essay) => essay.id));
+
+  function storedLongreadReadIds() {
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem(longreadReadKey) || '[]');
+      return Array.isArray(parsed) ? parsed.filter((id) => longreadValidIds.has(id)) : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  const longreadState = { id: D.longread[0] ? D.longread[0].id : null, read: storedLongreadReadIds() };
+  const longreadEls = {
+    list: $('#longreadList'), reader: $('#longreadReader'),
+    progress: $('#longreadProgress'), bar: $('#longreadProgressBar')
+  };
+
+  function saveLongreadReadIds() {
+    try {
+      window.localStorage.setItem(longreadReadKey, JSON.stringify(longreadState.read));
+    } catch (error) {
+      // Private mode or a file:// sandbox may refuse storage; the reading still works for this session.
+    }
+  }
+
+  const longreadIsRead = (id) => longreadState.read.indexOf(id) !== -1;
+
+  function updateLongreadProgress() {
+    const total = D.longread.length;
+    const count = D.longread.filter((essay) => longreadIsRead(essay.id)).length;
+    if (longreadEls.progress) longreadEls.progress.textContent = '已读 ' + count + ' / ' + total;
+    if (longreadEls.bar) longreadEls.bar.style.width = (total ? (count / total) * 100 : 0) + '%';
+  }
+
+  function renderLongreadList() {
+    if (!longreadEls.list) return;
+    longreadEls.list.innerHTML = D.longread.map((essay, index) => {
+      const active = essay.id === longreadState.id;
+      const read = longreadIsRead(essay.id);
+      const category = String(essay.kicker || '').split('·').pop().trim();
+      return '<button type="button" class="longread-item' + (active ? ' is-active' : '') +
+        (read ? ' is-read' : '') + '" data-long-id="' + esc(essay.id) + '" aria-pressed="' + String(active) +
+        '" aria-label="第 ' + (index + 1) + ' 篇：' + esc(essay.title) + '，' + (read ? '已读' : '未读') + '">' +
+        '<span class="longread-item__no">' + String(index + 1).padStart(2, '0') + '</span>' +
+        '<span class="longread-item__main"><small>' + esc(category) + '</small><strong>' +
+        esc(essay.title) + '</strong></span>' +
+        '<span class="longread-item__mark" aria-hidden="true">' + (read ? '✓' : '↗') + '</span></button>';
+    }).join('');
+    updateLongreadProgress();
+  }
+
+  function longreadArticleMarkup(essay) {
+    const index = D.longread.findIndex((item) => item.id === essay.id);
+    const total = D.longread.length;
+    const read = longreadIsRead(essay.id);
+    const blocks = essay.blocks.map((block, blockIndex) =>
+      '<section class="longread-block" style="--i:' + blockIndex + '">' +
+      '<span class="longread-block__no">' + String(blockIndex + 1).padStart(2, '0') + '</span>' +
+      '<h4>' + esc(block.h) + '</h4><p>' + esc(block.p) + '</p></section>'
+    ).join('');
+    const notes = essay.notes.map((note, noteIndex) =>
+      '<details class="longread-note"><summary>' +
+      '<span class="longread-note__num">' + String(noteIndex + 1).padStart(2, '0') + '</span>' +
+      '<span class="longread-note__title">' + esc(note.title) + '</span>' +
+      '<span class="longread-note__plus" aria-hidden="true">＋</span></summary>' +
+      '<div class="longread-note__body"><p>' + esc(note.text) + '</p>' +
+      '<div class="longread-note__cites">' + citeChips(note.cites) + '</div></div></details>'
+    ).join('');
+    return '<div class="longread-reader__top"><div>' +
+      '<p class="kicker kicker--red">' + esc(essay.kicker) + ' · ' +
+      String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0') + '</p>' +
+      '<h3 class="longread-reader__title" tabindex="-1">' + esc(essay.title) + '</h3></div>' +
+      '<span class="longread-stamp' + (read ? ' is-read' : '') + '">' + (read ? '已读' : '未读') + '</span></div>' +
+      '<p class="longread-reader__lead">' + esc(essay.lead) + '</p>' +
+      '<div class="longread-reader__body">' + blocks + '</div>' +
+      '<div class="longread-reader__conclusion"><span aria-hidden="true">收束</span><p>' +
+      esc(essay.conclusion) + '</p></div>' +
+      '<div class="longread-notes"><div class="longread-notes__head"><span>案头按语</span>' +
+      '<small>点开每一条，读出处与解释</small></div>' + notes + '</div>' +
+      '<div class="longread-reader__cites">' + citeChips(essay.cites) + '</div>' +
+      '<div class="longread-reader__foot">' +
+      '<button type="button" class="text-btn longread-read-toggle' + (read ? ' is-read' : '') +
+      '" data-long-toggle aria-pressed="' + String(read) + '">' +
+      (read ? '已读 · 点此取消' : '读完了，记一笔') + '</button>' +
+      '<div class="longread-reader__nav">' +
+      '<button type="button" class="text-btn" data-long-step="-1"' + (index === 0 ? ' disabled' : '') +
+      '>← 上一篇</button>' +
+      '<span class="longread-step">' + (index + 1) + ' / ' + total + '</span>' +
+      '<button type="button" class="btn btn--red" data-long-step="1"' + (index === total - 1 ? ' disabled' : '') +
+      '>下一篇 <span aria-hidden="true">→</span></button>' +
+      '</div></div>';
+  }
+
+  function renderLongreadArticle() {
+    if (!longreadEls.reader) return;
+    const essay = D.longread.find((item) => item.id === longreadState.id) || D.longread[0];
+    if (!essay) {
+      longreadEls.reader.innerHTML = '<p class="longread-empty">还在整理案头的史料。</p>';
+      return;
+    }
+    longreadState.id = essay.id;
+    longreadEls.reader.innerHTML = longreadArticleMarkup(essay);
+  }
+
+  function scrollToLongreadReader() {
+    if (!longreadEls.reader) return;
+    const top = longreadEls.reader.getBoundingClientRect().top + window.scrollY -
+      ((header ? header.offsetHeight : 0) + 16);
+    window.scrollTo({ top: Math.max(0, top), behavior: prefersReduced ? 'auto' : 'smooth' });
+  }
+
+  function setLongread(id, options = {}) {
+    const nextIndex = D.longread.findIndex((essay) => essay.id === id);
+    if (nextIndex < 0) return;
+    const previousIndex = D.longread.findIndex((essay) => essay.id === longreadState.id);
+    longreadState.id = id;
+    renderLongreadList();
+    renderLongreadArticle();
+    if (options.turn) turnPage(longreadEls.reader, options.turn);
+    if (options.focusId) {
+      const focusTarget = $$('.longread-item', longreadEls.list).find((btn) => btn.dataset.longId === options.focusId);
+      if (focusTarget) focusTarget.focus({ preventScroll: true });
+    }
+    if (options.scrollToReader) scrollToLongreadReader();
+    if (options.focusHeading) {
+      const heading = $('.longread-reader__title', longreadEls.reader);
+      if (heading) heading.focus({ preventScroll: true });
+    }
+    return previousIndex === nextIndex ? 0 : (nextIndex > previousIndex ? 1 : -1);
+  }
+
+  function toggleLongreadRead() {
+    const id = longreadState.id;
+    if (!id) return;
+    const essay = D.longread.find((item) => item.id === id);
+    const wasRead = longreadIsRead(id);
+    longreadState.read = wasRead
+      ? longreadState.read.filter((item) => item !== id)
+      : longreadState.read.concat(id);
+    saveLongreadReadIds();
+    renderLongreadList();
+    const stamp = $('.longread-stamp', longreadEls.reader);
+    if (stamp) {
+      stamp.textContent = wasRead ? '未读' : '已读';
+      stamp.classList.toggle('is-read', !wasRead);
+      stamp.classList.remove('is-fresh');
+      if (!wasRead) {
+        void stamp.offsetWidth;
+        stamp.classList.add('is-fresh');
+        window.setTimeout(() => stamp.classList.remove('is-fresh'), 900);
+      }
+    }
+    const toggle = $('[data-long-toggle]', longreadEls.reader);
+    if (toggle) {
+      toggle.classList.toggle('is-read', !wasRead);
+      toggle.setAttribute('aria-pressed', String(!wasRead));
+      toggle.textContent = !wasRead ? '已读 · 点此取消' : '读完了，记一笔';
+    }
+    toast(wasRead ? '已取消这篇的已读标记。' : '已在灯下记下一笔' + (essay ? '：' + essay.title : '') + '。');
+  }
+
+  function initLongread() {
+    if (!longreadEls.list || !longreadEls.reader) return;
+    longreadEls.list.addEventListener('click', (event) => {
+      const btn = event.target.closest('.longread-item');
+      if (!btn) return;
+      const from = D.longread.findIndex((essay) => essay.id === longreadState.id);
+      const to = D.longread.findIndex((essay) => essay.id === btn.dataset.longId);
+      if (to < 0) return;
+      setLongread(btn.dataset.longId, {
+        turn: to === from ? 0 : (to > from ? 1 : -1),
+        focusId: btn.dataset.longId,
+        scrollToReader: window.matchMedia && window.matchMedia('(max-width: 1000px)').matches
+      });
+    });
+    longreadEls.reader.addEventListener('click', (event) => {
+      const toggle = event.target.closest('[data-long-toggle]');
+      if (toggle) {
+        toggleLongreadRead();
+        return;
+      }
+      const step = event.target.closest('[data-long-step]');
+      if (!step || step.disabled) return;
+      const stepBy = Number(step.dataset.longStep);
+      const current = D.longread.findIndex((essay) => essay.id === longreadState.id);
+      const next = current + stepBy;
+      if (next < 0 || next >= D.longread.length) return;
+      setLongread(D.longread[next].id, {
+        turn: stepBy > 0 ? 1 : -1,
+        scrollToReader: true,
+        focusHeading: true
+      });
+    });
+    renderLongreadList();
+    renderLongreadArticle();
+  }
+
+  const titlelabState = { id: D.titleLab[0] ? D.titleLab[0].id : null };
+  const titlelabEls = { rail: $('#titlelabRail'), panel: $('#titlelabPanel') };
+
+  function renderTitlelabRail() {
+    if (!titlelabEls.rail) return;
+    titlelabEls.rail.innerHTML = D.titleLab.map((item) =>
+      '<button type="button" class="titlelab-chip' + (item.id === titlelabState.id ? ' is-active' : '') +
+      '" data-titlelab-id="' + esc(item.id) + '" aria-pressed="' + String(item.id === titlelabState.id) + '">' +
+      '<small>' + esc(item.tag) + '</small><strong>' + esc(item.name) + '</strong></button>'
+    ).join('');
+  }
+
+  function titlelabCardMarkup(item) {
+    const index = D.titleLab.findIndex((entry) => entry.id === item.id);
+    const ghost = Array.from(String(item.name).replace(/\s/g, '')).slice(-1)[0] || '衔';
+    return '<article class="titlelab-card">' +
+      '<span class="titlelab-card__ghost" aria-hidden="true">' + esc(ghost) + '</span>' +
+      '<div class="titlelab-card__top"><span class="titlelab-card__tag">' + esc(item.tag) + '</span>' +
+      '<span class="titlelab-card__count">' + String(index + 1).padStart(2, '0') + ' / ' +
+      String(D.titleLab.length).padStart(2, '0') + '</span></div>' +
+      '<h4>' + esc(item.name) + '</h4>' +
+      '<p class="titlelab-card__tier">' + esc(item.tier) + '</p>' +
+      '<p class="titlelab-card__summary">' + esc(item.summary) + '</p>' +
+      '<p class="titlelab-card__detail">' + esc(item.detail) + '</p>' +
+      '<div class="titlelab-card__cites">' + citeChips(item.cites) + '</div></article>';
+  }
+
+  function renderTitlelabPanel() {
+    if (!titlelabEls.panel) return;
+    const item = D.titleLab.find((entry) => entry.id === titlelabState.id) || D.titleLab[0];
+    if (!item) {
+      titlelabEls.panel.innerHTML = '';
+      return;
+    }
+    titlelabState.id = item.id;
+    titlelabEls.panel.innerHTML = titlelabCardMarkup(item);
+  }
+
+  function setTitlelab(id, options = {}) {
+    const from = D.titleLab.findIndex((entry) => entry.id === titlelabState.id);
+    const to = D.titleLab.findIndex((entry) => entry.id === id);
+    if (to < 0) return;
+    titlelabState.id = id;
+    renderTitlelabRail();
+    renderTitlelabPanel();
+    const direction = to === from ? 0 : (to > from ? 1 : -1);
+    if (direction) turnPage(titlelabEls.panel, direction);
+    if (options.focusId) {
+      const focusTarget = $$('.titlelab-chip', titlelabEls.rail).find((btn) => btn.dataset.titlelabId === options.focusId);
+      if (focusTarget) focusTarget.focus({ preventScroll: true });
+    }
+  }
+
+  function initTitlelab() {
+    if (!titlelabEls.rail || !titlelabEls.panel) return;
+    titlelabEls.rail.addEventListener('click', (event) => {
+      const btn = event.target.closest('.titlelab-chip');
+      if (!btn) return;
+      setTitlelab(btn.dataset.titlelabId, { focusId: btn.dataset.titlelabId });
+    });
+    renderTitlelabRail();
+    renderTitlelabPanel();
   }
 
   /* ---------------------------------------------------------
@@ -1272,6 +1589,8 @@
   initCareer();
   initLexicon();
   initDress();
+  initLongread();
+  initTitlelab();
   initLibrary();
   initEvidence();
 })();
