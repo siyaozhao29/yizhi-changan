@@ -30,7 +30,7 @@
       gravity: 1180, jumpV: 720, jump2: 640,
       invuln: 1.85, slowTime: 1.25, slowFactor: .58,
       hitLeft: 15, hitRight: 24, clearance: 24,
-      sealX: 38, sealY: 150
+      sealX: 30, sealY: 58
     },
     hard: {
       label: '按程', hearts: 3, heal: 1,
@@ -38,7 +38,7 @@
       gravity: 1400, jumpV: 680, jump2: 600,
       invuln: 1.15, slowTime: 0, slowFactor: 1,
       hitLeft: 24, hitRight: 34, clearance: 12,
-      sealX: 32, sealY: 115
+      sealX: 28, sealY: 58
     }
   };
   const MODE_ORDER = ['easy', 'hard'];
@@ -257,7 +257,7 @@
         obstacles.push({ kind, x, w: dim.w, h: dim.h, hit: false });
         seals.push({
           x: x + dim.w / 2,
-          h: dim.h + 74 + Math.floor(rnd() * 16 - 8),
+          h: dim.h + 190 + Math.floor(rnd() * 18 - 9),
           taken: false
         });
       }
