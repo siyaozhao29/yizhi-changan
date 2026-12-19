@@ -4,9 +4,17 @@
 
 ![一纸长安桌面端首页](docs/preview-desktop.png)
 
-## 打开方式
+## 公开访问
 
-- 直接双击 `index.html` 即可使用。网站是纯静态 HTML / CSS / JavaScript，没有构建步骤、后端、Cookie、统计脚本或运行时外部请求，**不需要 VPN**。
+**在线地址：<https://siyaozhao29.github.io/yizhi-changan/>**
+
+**源码仓库：<https://github.com/siyaozhao29/yizhi-changan>**
+
+这是一个公开网页，打开网址即可浏览，无需下载、登录或安装。网站是纯静态 HTML / CSS / JavaScript，没有构建步骤、后端、Cookie、统计脚本或外部 CDN 依赖。
+
+## 本地打开
+
+- 也可以直接双击 `index.html` 使用。
 - 如果想用本地服务器预览，在本目录运行：
 
   ```bash
