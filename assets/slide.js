@@ -108,20 +108,7 @@
       '</div>' +
     '</div>';
 
-  const edgeHint = document.createElement('div');
-  edgeHint.className = 'slide-edge-hint';
-  edgeHint.id = 'slideEdgeHint';
-  edgeHint.hidden = true;
-  edgeHint.innerHTML =
-    '<button type="button" class="slide-edge-hint__btn" id="slideEdgeBtn">' +
-      '<span class="slide-edge-hint__arrow" id="slideEdgeArrow" aria-hidden="true">↓</span>' +
-      '<span class="slide-edge-hint__copy">' +
-        '<small id="slideEdgeKicker">已到本页末尾</small>' +
-        '<strong id="slideEdgeLabel">再滚一次，翻往下一章</strong>' +
-      '</span>' +
-    '</button>';
-
-  document.body.append(dock, curtain, edgeHint);
+  document.body.append(dock, curtain);
   document.body.classList.add('slide-ready');
 
   const prevButton = $('#slidePrev');
@@ -144,17 +131,6 @@
   const curtainNextWrap = $('#slideCurtainNextWrap');
   const curtainNextLabel = $('#slideCurtainNextLabel');
   const curtainNext = $('#slideCurtainNext');
-  const edgeHintBtn = $('#slideEdgeBtn');
-  const edgeArrow = $('#slideEdgeArrow');
-  const edgeKicker = $('#slideEdgeKicker');
-  const edgeLabel = $('#slideEdgeLabel');
-  const EDGE_PULL = 54;
-  const EDGE_GAP = 120;
-  let edgeMode = '';
-  let edgeAccum = 0;
-  let edgeArmed = false;
-  let lastWheelAt = 0;
-  let touchTrack = null;
 
   function chapterIndexAtScroll() {
     const probe = window.scrollY + headerHeight() + 84;
@@ -197,16 +173,6 @@
     saveTimer = window.setTimeout(persistPositions, 160);
   }
 
-  function atChapterBottom(index = currentIndex) {
-    const chapter = chapters[index];
-    return chapter ? window.scrollY + window.innerHeight >= docTop(chapter.el) + chapter.el.offsetHeight - 1.5 : false;
-  }
-
-  function atChapterTop(index = currentIndex) {
-    const chapter = chapters[index];
-    return chapter ? window.scrollY <= docTop(chapter.el) + 1.5 : false;
-  }
-
   function setLabels(index) {
     const chapter = chapters[index];
     if (!chapter) return;
@@ -241,12 +207,8 @@
     if (next !== currentIndex) {
       rememberOffset(currentIndex);
       setActive(next);
-      edgeAccum = 0;
-      edgeArmed = false;
-      setEdgeHint('');
     }
     rememberOffset(currentIndex);
-    updateEdgeHintForPosition();
   }
 
   function showSlideNote(message) {
@@ -262,58 +224,6 @@
     noteNode.classList.add('is-visible');
     window.clearTimeout(noteTimer);
     noteTimer = window.setTimeout(() => noteNode.classList.remove('is-visible'), 2800);
-  }
-
-  function setEdgeHint(mode) {
-    if (mode !== 'next' && mode !== 'prev') mode = '';
-    if (edgeMode === mode) return;
-    edgeMode = mode;
-    if (!mode) {
-      edgeHint.classList.remove('is-visible');
-      edgeHint.hidden = true;
-      document.body.classList.remove('slide-edge-on');
-      return;
-    }
-    const isNext = mode === 'next';
-    edgeKicker.textContent = isNext ? '已到本页末尾' : '已到本页开头';
-    edgeLabel.textContent = isNext ? '再滚一次，翻往下一章' : '再滚一次，回到上一章';
-    edgeArrow.textContent = isNext ? '↓' : '↑';
-    edgeHint.dataset.mode = mode;
-    edgeHintBtn.setAttribute('aria-label', isNext
-      ? '已到本页末尾。再滚一次，翻往下一章；也可以点此按钮继续'
-      : '已到本页开头。再滚一次，回到上一章；也可以点此按钮返回');
-    edgeHint.hidden = false;
-    document.body.classList.add('slide-edge-on');
-    edgeHint.classList.remove('is-visible');
-    void edgeHint.offsetWidth;
-    edgeHint.classList.add('is-visible');
-  }
-
-  function clearEdgeState() {
-    edgeAccum = 0;
-    edgeArmed = false;
-    setEdgeHint('');
-  }
-
-  function updateEdgeHintForPosition() {
-    if (lockedIndex !== null || document.body.classList.contains('slide-traveling')) return;
-    if (reduced.matches) {
-      clearEdgeState();
-      return;
-    }
-    const bottom = currentIndex < total - 1 && atChapterBottom();
-    const top = currentIndex > 0 && atChapterTop();
-    if (bottom && edgeMode !== 'prev') setEdgeHint('next');
-    if (!bottom && edgeMode === 'next') {
-      edgeAccum = 0;
-      edgeArmed = false;
-      setEdgeHint('');
-    }
-    if (!top && edgeMode === 'prev') {
-      edgeAccum = 0;
-      edgeArmed = false;
-      setEdgeHint('');
-    }
   }
 
   let scrollFrame = 0;
@@ -418,7 +328,6 @@
 
   function goToChapter(index, options = {}) {
     if (index < 0 || index >= total) return;
-    clearEdgeState();
     if (noteNode) {
       noteNode.classList.remove('is-visible');
       window.clearTimeout(noteTimer);
@@ -457,7 +366,6 @@
     clearCurtainTimers();
     lockedIndex = null;
     hideCurtain();
-    clearEdgeState();
     document.body.classList.remove('slide-vt-running');
     document.documentElement.classList.remove('slide-jump');
     document.documentElement.removeAttribute('data-chapter-turn');
@@ -477,11 +385,6 @@
       goToChapter(Math.min(total - 1, currentIndex + 1), { push: true });
     });
   }
-  edgeHintBtn.addEventListener('click', () => {
-    if (document.body.classList.contains('slide-traveling')) return;
-    if (edgeMode === 'next') goToChapter(currentIndex + 1, { push: true });
-    if (edgeMode === 'prev') goToChapter(currentIndex - 1, { push: true });
-  });
 
   scrubber.addEventListener('input', () => {
     const index = Number(scrubber.value);
@@ -516,160 +419,15 @@
     goToChapter(index, { push: true });
   });
 
-  function wheelDelta(event) {
-    if (event.deltaMode === 1) return event.deltaY * 16;
-    if (event.deltaMode === 2) return event.deltaY * window.innerHeight;
-    return event.deltaY;
+  /* The page scrolls naturally and continuously from chapter to chapter —
+     no scroll interception, no edge stops. While the curtain is animating,
+     a wheel or touch gesture cancels the jump so the reader always keeps
+     control. */
+  function cancelOnGesture() {
+    if (document.body.classList.contains('slide-traveling')) cancelTravel();
   }
-
-  function scrollableAncestor(target, dy) {
-    let node = target instanceof Element ? target : null;
-    while (node && node !== document.body && node !== document.documentElement) {
-      const style = window.getComputedStyle(node);
-      if (/(auto|scroll|overlay)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
-        if (dy > 0 && node.scrollTop + node.clientHeight < node.scrollHeight - 1) return true;
-        if (dy < 0 && node.scrollTop > 1) return true;
-      }
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  /* Chapters stop at their edge. The first overscroll is swallowed and a
-     quiet "keep going" cue appears. A fresh wheel gesture — after the old
-     one has come to rest — flips the whole chapter with the curtain. */
-  window.addEventListener('wheel', (event) => {
-    if (document.body.classList.contains('slide-traveling')) { event.preventDefault(); return; }
-    if (event.defaultPrevented || event.ctrlKey || reduced.matches) return;
-    if (document.body.classList.contains('menu-open') || $('dialog[open]')) return;
-    const dy = wheelDelta(event);
-    if (!dy) return;
-    if (scrollableAncestor(event.target, dy)) return;
-    const now = performance.now();
-    const gap = now - lastWheelAt;
-    lastWheelAt = now;
-
-    const chapter = chapters[currentIndex];
-    const top = docTop(chapter.el);
-    const bottom = top + chapter.el.offsetHeight - window.innerHeight;
-    const y = window.scrollY;
-
-    if (dy > 0) {
-      if (currentIndex >= total - 1 || y + dy <= bottom + 0.5) {
-        if (edgeMode) setEdgeHint('');
-        edgeAccum = 0;
-        edgeArmed = false;
-        return;
-      }
-      event.preventDefault();
-      if (y < bottom - 0.5) {
-        window.scrollTo({ top: bottom, behavior: 'instant' });
-        edgeArmed = false;
-        edgeAccum = 0;
-        setEdgeHint('next');
-        return;
-      }
-      setEdgeHint('next');
-      if (!edgeArmed) {
-        if (gap < EDGE_GAP) return;
-        edgeArmed = true;
-        edgeAccum = 0;
-      }
-      edgeAccum += Math.abs(dy);
-      if (edgeAccum >= EDGE_PULL) {
-        clearEdgeState();
-        goToChapter(currentIndex + 1, { push: true });
-      }
-      return;
-    }
-
-    if (currentIndex <= 0 || y + dy >= top - 0.5) {
-      if (edgeMode) setEdgeHint('');
-      edgeAccum = 0;
-      edgeArmed = false;
-      return;
-    }
-    event.preventDefault();
-    if (y > top + 0.5) {
-      window.scrollTo({ top, behavior: 'instant' });
-      edgeArmed = false;
-      edgeAccum = 0;
-      setEdgeHint('prev');
-      return;
-    }
-    setEdgeHint('prev');
-    if (!edgeArmed) {
-      if (gap < EDGE_GAP) return;
-      edgeArmed = true;
-      edgeAccum = 0;
-    }
-    edgeAccum += Math.abs(dy);
-    if (edgeAccum >= EDGE_PULL) {
-      clearEdgeState();
-      goToChapter(currentIndex - 1, { push: true });
-    }
-  }, { passive: false });
-
-  window.addEventListener('touchstart', (event) => {
-    touchTrack = null;
-    if (event.touches.length !== 1 || reduced.matches) return;
-    if (document.body.classList.contains('menu-open') || $('dialog[open]')) return;
-    const touch = event.touches[0];
-    const chapter = chapters[currentIndex];
-    const top = docTop(chapter.el);
-    const bottom = top + chapter.el.offsetHeight - window.innerHeight;
-    touchTrack = {
-      x: touch.clientX,
-      y: touch.clientY,
-      index: currentIndex,
-      atNext: currentIndex < total - 1 && window.scrollY >= bottom - 0.5,
-      atPrev: currentIndex > 0 && window.scrollY <= top + 0.5
-    };
-  }, { passive: true });
-
-  window.addEventListener('touchmove', (event) => {
-    if (document.body.classList.contains('slide-traveling')) {
-      if (event.cancelable) event.preventDefault();
-      return;
-    }
-    if (!touchTrack || event.touches.length !== 1 || reduced.matches) return;
-    if (event.defaultPrevented || document.body.classList.contains('menu-open') || $('dialog[open]')) {
-      touchTrack = null;
-      return;
-    }
-    const touch = event.touches[0];
-    const dx = touch.clientX - touchTrack.x;
-    const dy = touchTrack.y - touch.clientY;
-    if (Math.abs(dx) > Math.abs(dy)) return;
-    const target = event.target instanceof Element ? event.target : null;
-    if (target && target.closest('.atlas-viewport, .atlas-stage')) {
-      touchTrack = null;
-      return;
-    }
-    if (scrollableAncestor(target, dy)) {
-      touchTrack = null;
-      return;
-    }
-    if (touchTrack.atNext && dy > 54) {
-      if (event.cancelable) event.preventDefault();
-      const startIndex = touchTrack.index;
-      touchTrack = null;
-      if (currentIndex === startIndex) goToChapter(currentIndex + 1, { push: true });
-      return;
-    }
-    if (touchTrack.atPrev && dy < -54) {
-      if (event.cancelable) event.preventDefault();
-      const startIndex = touchTrack.index;
-      touchTrack = null;
-      if (currentIndex === startIndex) goToChapter(currentIndex - 1, { push: true });
-      return;
-    }
-    if ((touchTrack.atNext && dy > 0) || (touchTrack.atPrev && dy < 0)) {
-      if (event.cancelable) event.preventDefault();
-    }
-  }, { passive: false });
-  window.addEventListener('touchend', () => { touchTrack = null; }, { passive: true });
-  window.addEventListener('touchcancel', () => { touchTrack = null; }, { passive: true });
+  window.addEventListener('wheel', cancelOnGesture, { passive: true });
+  window.addEventListener('touchstart', cancelOnGesture, { passive: true });
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && document.body.classList.contains('slide-traveling')) cancelTravel();
     if (event.key === 'PageDown' || event.key === 'PageUp') {
@@ -690,5 +448,4 @@
 
   setActive(chapterIndexAtScroll());
   updateScrollUI();
-  updateEdgeHintForPosition();
 })();

@@ -696,97 +696,6 @@ body:has(dialog[open]) .slide-dock {
   transform: translate(-50%, 0);
 }
 
-/* The chapter stops at its edge. A fresh wheel gesture (or a tap here) turns it. */
-.slide-edge-hint {
-  position: fixed;
-  left: 50%;
-  bottom: 98px;
-  z-index: 96;
-  width: max-content;
-  max-width: calc(100vw - 24px);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translate(-50%, 14px) scale(.97);
-  transition: opacity .4s var(--ease), transform .55s cubic-bezier(.16, .68, .2, 1), visibility .4s;
-}
-.slide-edge-hint[hidden] { display: none; }
-.slide-edge-hint.is-visible {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translate(-50%, 0) scale(1);
-}
-.slide-edge-hint__btn {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 46px;
-  padding: 7px 20px 7px 8px;
-  border: 1px solid rgba(var(--gold-rgb), .34);
-  border-radius: 999px;
-  background:
-    linear-gradient(120deg, rgba(var(--gold-rgb), .12), transparent 48%),
-    rgba(7, 23, 18, .86);
-  box-shadow: 0 16px 42px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .12);
-  color: var(--cream);
-  cursor: pointer;
-  text-align: left;
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
-  transition: border-color .3s, background .3s, transform .3s, box-shadow .3s;
-}
-.slide-edge-hint__btn:hover {
-  border-color: rgba(var(--gold-rgb), .7);
-  background:
-    linear-gradient(120deg, rgba(var(--gold-rgb), .19), transparent 50%),
-    rgba(9, 28, 22, .91);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .15);
-  transform: translateY(-2px);
-}
-.slide-edge-hint__btn:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 4px; }
-.slide-edge-hint__arrow {
-  display: grid;
-  place-items: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  border: 1px solid rgba(var(--gold-rgb), .4);
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 24%, rgba(var(--gold-rgb), .2), rgba(var(--gold-rgb), .035) 68%);
-  color: var(--gold-light);
-  font-family: var(--latin);
-  font-size: 19px;
-  line-height: 1;
-}
-.slide-edge-hint.is-visible .slide-edge-hint__arrow { animation: edgeNudgeNext 1.65s ease-in-out infinite; }
-.slide-edge-hint[data-mode="prev"] .slide-edge-hint__arrow { animation-name: edgeNudgePrev; }
-@keyframes edgeNudgeNext {
-  0%, 100% { transform: translateY(-1px); }
-  50% { transform: translateY(3px); }
-}
-@keyframes edgeNudgePrev {
-  0%, 100% { transform: translateY(1px); }
-  50% { transform: translateY(-3px); }
-}
-.slide-edge-hint__copy { display: flex; flex-direction: column; gap: 1px; line-height: 1.35; }
-.slide-edge-hint__copy small {
-  color: rgba(248, 240, 220, .52);
-  font-family: var(--sans);
-  font-size: 9.5px;
-  letter-spacing: .18em;
-}
-.slide-edge-hint__copy strong {
-  color: var(--cream);
-  font-family: var(--serif);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: .08em;
-  white-space: nowrap;
-}
-body.slide-edge-on .slide-dock { border-color: rgba(var(--gold-rgb), .56); }
-body.slide-edge-on .slide-note { bottom: 158px; }
-
 /* ---------------------------------------------------------
    5. Atlas: click, zoom, drag
    --------------------------------------------------------- */
@@ -1525,12 +1434,6 @@ body.slide-edge-on .slide-note { bottom: 158px; }
   .slide-dock__pct { font-size: 9.5px; }
   .slide-dock__range { height: 11px; margin-top: 1px; }
   .slide-note { bottom: 76px; padding: 6px 13px; font-size: 11px; }
-  .slide-edge-hint { bottom: 74px; }
-  .slide-edge-hint__btn { gap: 9px; min-height: 42px; padding: 5px 14px 5px 6px; }
-  .slide-edge-hint__arrow { flex-basis: 29px; width: 29px; height: 29px; font-size: 16px; }
-  .slide-edge-hint__copy small { font-size: 8.5px; letter-spacing: .14em; }
-  .slide-edge-hint__copy strong { font-size: 12px; letter-spacing: .045em; }
-  body.slide-edge-on .slide-note { bottom: 128px; }
   body.slide-ready .site-footer { padding-bottom: 112px; }
   .slide-curtain::before { inset: 10px; }
   .slide-curtain::after { inset: 17px; }
@@ -1664,10 +1567,9 @@ body.slide-edge-on .slide-note { bottom: 158px; }
   .slide-curtain__inner,
   .slide-curtain__rule { animation: none !important; transition: none !important; }
   .slide-curtain { display: none; }
-  .slide-edge-hint { display: none !important; }
 }
 
 @media print {
-  .slide-rail, .slide-dock, .slide-curtain, .slide-edge-hint { display: none !important; }
+  .slide-rail, .slide-dock, .slide-curtain { display: none !important; }
   body.slide-ready .site-footer { padding-bottom: 42px; }
 }

@@ -48,7 +48,7 @@ html {
 body {
   margin: 0;
   overflow-x: hidden;
-  background: var(--paper);
+  background: #0b1b16;
   color: var(--ink);
   font-family: var(--serif);
   font-size: 16px;
