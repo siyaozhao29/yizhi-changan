@@ -434,6 +434,7 @@ body.slide-vt-running .site-header.is-scrolled {
 
 .ink-cursor.is-active .ink-cursor__dot { opacity: 0; }
 .ink-cursor.is-down .ink-cursor__ring { background: rgba(224, 189, 130, .17); border-color: rgba(255, 234, 196, .8); }
+.has-ink-cursor.slide-traveling .ink-cursor { opacity: 0; }
 
 .ink-cursor.is-text .ink-cursor__ring,
 .ink-cursor.is-text .ink-cursor__dot,

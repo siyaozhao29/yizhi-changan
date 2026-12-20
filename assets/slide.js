@@ -20,7 +20,14 @@
     const navLabel = anchor.textContent.replace(number, '').trim();
     const headingNode = el.querySelector('h2');
     const heading = headingNode ? headingNode.textContent.replace(/\s+/g, ' ').trim() : navLabel;
-    return { id, el, number: number.trim(), navLabel, heading };
+    const kickerNode = el.querySelector('.kicker');
+    const chapterNoNode = el.querySelector('.chapter-no');
+    const codeNode = chapterNoNode ? chapterNoNode.querySelector('span') : null;
+    const sealNode = chapterNoNode ? chapterNoNode.firstChild : null;
+    const kicker = kickerNode ? kickerNode.textContent.replace(/\s+/g, ' ').trim() : '';
+    const code = codeNode ? codeNode.textContent.replace(/\s+/g, ' ').trim() : '';
+    const seal = sealNode && sealNode.nodeType === 3 ? sealNode.textContent.trim() : number.trim();
+    return { id, el, number: number.trim(), navLabel, heading, kicker, code, seal };
   }).filter(Boolean);
 
   if (!chapters.length) return;
@@ -79,11 +86,26 @@
   curtain.id = 'slideCurtain';
   curtain.setAttribute('aria-hidden', 'true');
   curtain.innerHTML =
+    '<div class="slide-curtain__scene" aria-hidden="true">' +
+      '<span class="slide-curtain__sun"></span>' +
+      '<span class="slide-curtain__halo"></span>' +
+      '<span class="slide-curtain__seal" id="slideCurtainSeal">壹</span>' +
+    '</div>' +
     '<div class="slide-curtain__inner">' +
-      '<span class="slide-curtain__eyebrow">一纸长安 <i></i> 第 <b id="slideCurtainNo">01</b> 章</span>' +
-      '<strong class="slide-curtain__no" id="slideCurtainBig">01</strong>' +
-      '<span class="slide-curtain__title" id="slideCurtainTitle">一道诏令的路程</span>' +
-      '<span class="slide-curtain__rule" aria-hidden="true"></span>' +
+      '<div class="slide-curtain__top">' +
+        '<span class="slide-curtain__brand">一纸长安<i></i><em class="slide-curtain__tagline">唐 · 数字历史读本</em></span>' +
+        '<span class="slide-curtain__count">第 <b id="slideCurtainNo">01</b> 章<i>/</i>共 <span id="slideCurtainTotal">07</span> 章</span>' +
+      '</div>' +
+      '<div class="slide-curtain__center">' +
+        '<span class="slide-curtain__kicker" id="slideCurtainKicker">第一问 / 行程</span>' +
+        '<span class="slide-curtain__numeral"><strong class="slide-curtain__no" id="slideCurtainBig">01</strong><small class="slide-curtain__of">/ 07</small></span>' +
+        '<span class="slide-curtain__title" id="slideCurtainTitle">一道诏令的路程</span>' +
+        '<span class="slide-curtain__meta"><span class="slide-curtain__rule" aria-hidden="true"></span><span class="slide-curtain__code" id="slideCurtainCode">01 · ROUTE</span></span>' +
+      '</div>' +
+      '<div class="slide-curtain__foot">' +
+        '<span class="slide-curtain__pips" id="slideCurtainPips" aria-hidden="true"></span>' +
+        '<span class="slide-curtain__next" id="slideCurtainNextWrap"><small id="slideCurtainNextLabel">下一章</small><b id="slideCurtainNext">仕途</b></span>' +
+      '</div>' +
     '</div>';
 
   const edgeHint = document.createElement('div');
@@ -113,6 +135,15 @@
   const curtainNo = $('#slideCurtainNo');
   const curtainBig = $('#slideCurtainBig');
   const curtainTitle = $('#slideCurtainTitle');
+  const curtainTotal = $('#slideCurtainTotal');
+  const curtainKicker = $('#slideCurtainKicker');
+  const curtainCode = $('#slideCurtainCode');
+  const curtainSeal = $('#slideCurtainSeal');
+  const curtainOf = $('.slide-curtain__of', curtain);
+  const curtainPips = $('#slideCurtainPips');
+  const curtainNextWrap = $('#slideCurtainNextWrap');
+  const curtainNextLabel = $('#slideCurtainNextLabel');
+  const curtainNext = $('#slideCurtainNext');
   const edgeHintBtn = $('#slideEdgeBtn');
   const edgeArrow = $('#slideEdgeArrow');
   const edgeKicker = $('#slideEdgeKicker');
@@ -319,9 +350,25 @@
   }
 
   function showCurtain(chapter, index) {
-    curtainNo.textContent = chapter.number;
+    curtainNo.textContent = pad(index + 1);
     curtainBig.textContent = pad(index + 1);
     curtainTitle.textContent = chapter.heading.replace(/。$/, '');
+    if (curtainTotal) curtainTotal.textContent = pad(total);
+    if (curtainOf) curtainOf.textContent = '/ ' + pad(total);
+    if (curtainKicker) curtainKicker.textContent = chapter.kicker || chapter.navLabel;
+    if (curtainCode) curtainCode.textContent = chapter.code || '';
+    if (curtainSeal) curtainSeal.textContent = chapter.seal || chapter.number;
+    if (curtainPips) {
+      curtainPips.innerHTML = chapters.map((_, i) => {
+        const state = i === index ? ' is-on' : (i < index ? ' is-past' : '');
+        return '<i class="' + state + '"></i>';
+      }).join('');
+    }
+    const nextChapter = chapters[index + 1];
+    if (curtainNextWrap) curtainNextWrap.classList.toggle('is-end', !nextChapter);
+    if (curtainNextLabel) curtainNextLabel.textContent = nextChapter ? '下一章' : '已至';
+    if (curtainNext) curtainNext.textContent = nextChapter ? nextChapter.navLabel : '卷末';
+    curtain.dataset.direction = navDirection < 0 ? 'prev' : 'next';
     curtain.classList.add('is-visible');
     document.body.classList.add('slide-traveling');
   }
@@ -385,7 +432,7 @@
     setActive(index);
     curtainTimer = window.setTimeout(() => {
       finishTravel(token, index, targetOffset);
-    }, 760);
+    }, 1120);
   }
 
   function cancelTravel() {
