@@ -39,6 +39,7 @@
   let lockedIndex = null;
   let navToken = 0;
   let curtainTimer = 0;
+  let preScrollTimer = 0;
   let cleanupTimer = 0;
   let noteNode = null;
   let noteTimer = 0;
@@ -331,8 +332,10 @@
 
   function clearCurtainTimers() {
     if (curtainTimer) window.clearTimeout(curtainTimer);
+    if (preScrollTimer) window.clearTimeout(preScrollTimer);
     if (cleanupTimer) window.clearTimeout(cleanupTimer);
     curtainTimer = 0;
+    preScrollTimer = 0;
     cleanupTimer = 0;
   }
 
@@ -381,6 +384,10 @@
   function finishTravel(token, index, targetOffset = 0) {
     if (token !== navToken) return;
     const chapter = chapters[index];
+    /* The chapter cover is already our entrance. Let the newly revealed
+       chapter settle in one paint instead of starting another wave of
+       reveal transitions underneath it. */
+    document.documentElement.classList.add('slide-jump');
     window.scrollTo({ top: docTop(chapter.el) + targetOffset, behavior: 'instant' });
     lockedIndex = index;
     setActive(index);
@@ -390,6 +397,9 @@
         if (token !== navToken) return;
         revealChapter(index, navDirection);
         hideCurtain();
+        window.setTimeout(() => {
+          if (token === navToken) document.documentElement.classList.remove('slide-jump');
+        }, 80);
         lockedIndex = null;
         syncFromScroll();
         if (targetOffset > 0) showSlideNote('已回到上次停留处');
@@ -430,6 +440,13 @@
     }
     showCurtain(chapters[index], index);
     setActive(index);
+    /* The cover is opaque by now. Move to the next chapter underneath it so
+       the browser can paint the new page before the cover lifts. */
+    preScrollTimer = window.setTimeout(() => {
+      if (token !== navToken) return;
+      document.documentElement.classList.add('slide-jump');
+      window.scrollTo({ top: docTop(chapters[index].el) + targetOffset, behavior: 'instant' });
+    }, 620);
     curtainTimer = window.setTimeout(() => {
       finishTravel(token, index, targetOffset);
     }, 1120);
@@ -442,6 +459,7 @@
     hideCurtain();
     clearEdgeState();
     document.body.classList.remove('slide-vt-running');
+    document.documentElement.classList.remove('slide-jump');
     document.documentElement.removeAttribute('data-chapter-turn');
     $$('.slide-chapter-enter').forEach((el) => {
       el.classList.remove('slide-chapter-enter');

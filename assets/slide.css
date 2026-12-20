@@ -1597,6 +1597,65 @@ body.slide-edge-on .slide-note { bottom: 158px; }
   .palette__readout strong { font-size: 14px; }
 }
 
+/* ---------------------------------------------------------
+   Performance pass
+   Keep the chapter cover typographic, but animate only two
+   composited things: the solid plate fade and one small rise.
+   The previous scene used live gradients, blurred huge type,
+   clipped text, masks and a dozen simultaneous transitions —
+   every frame had to be re-rastered before it could paint.
+   --------------------------------------------------------- */
+.slide-curtain {
+  background:
+    radial-gradient(62% 88% at 82% 47%, rgba(129, 65, 38, .42), transparent 68%),
+    linear-gradient(128deg, #0b1b16 0%, #10251d 56%, #07130f 100%);
+  transition: opacity .34s ease, visibility .34s;
+}
+.slide-curtain::before,
+.slide-curtain::after,
+.slide-curtain__scene { display: none; }
+.slide-curtain__inner {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.slide-curtain.is-visible .slide-curtain__inner {
+  animation: curtainRise .48s cubic-bezier(.2, .68, .2, 1) both;
+}
+@keyframes curtainRise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.slide-curtain__kicker,
+.slide-curtain__of,
+.slide-curtain__title,
+.slide-curtain__meta,
+.slide-curtain__foot {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.slide-curtain__rule {
+  width: 160px;
+  transition: none;
+}
+.slide-curtain__next::after {
+  transform: translateX(5px);
+  transition: none;
+}
+.slide-curtain__no {
+  color: #d7b477;
+  background: none;
+  -webkit-text-fill-color: #d7b477;
+  text-shadow: none;
+  filter: none;
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.slide-chapter-enter > .container { animation: none; }
+.slide-jump .reveal { transition: none !important; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .turn-page.is-turning,
