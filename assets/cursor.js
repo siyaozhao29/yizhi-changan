@@ -46,7 +46,6 @@
 
   const labelRules = [
     ['.slide-dock__btn', '翻'],
-    ['.slide-edge-hint__btn', '翻'],
     ['.slide-dock__range, .career-scrub__range, .palette__range', '移'],
     ['.dress-option, .palette__swatch', '选'],
     ['.ride-btn, .ride-link, .ride-tool, .ride-jump', '行'],
