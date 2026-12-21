@@ -26,7 +26,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--j-header) + 18px);
+  scroll-padding-top: var(--j-header);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -111,6 +111,11 @@ button { font: inherit; color: inherit; }
   display: flex;
   align-items: center;
   background: linear-gradient(180deg, rgba(8, 26, 21, 0.9), rgba(8, 26, 21, 0.34) 74%, rgba(8, 26, 21, 0));
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+.j-header.is-scrolled {
+  background: rgba(7, 24, 19, 0.96);
+  box-shadow: 0 12px 32px rgba(2, 13, 10, 0.22);
 }
 .j-header__inner {
   position: relative;

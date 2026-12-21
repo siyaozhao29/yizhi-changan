@@ -429,6 +429,14 @@
     if (e.target === els.dialog) els.dialog.close();
   });
 
+  /* ---------- header state ---------- */
+  const header = $('.j-header');
+  function syncHeader() {
+    if (header) header.classList.toggle('is-scrolled', window.scrollY > 24);
+  }
+  window.addEventListener('scroll', syncHeader, { passive: true });
+  syncHeader();
+
   /* ---------- boot ---------- */
   els.board.addEventListener('click', onBoardClick);
   drawMap();

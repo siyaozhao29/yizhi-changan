@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a1b16">
   <title>一纸通关 · 从长安到江州的驿路推演</title>
-  <meta name="description" content="一纸文书，从长安到江州。只做三个决定：验资格、选去处、定换马。路线、里程与史料依据都摊在纸面上。">
+  <meta name="description" content="一纸文书，从长安到江州。先做三个决定，再点开六类资料：白居易的仕途、官名小词典、看图识品级、史典古籍、灯下长读与拆衔台。每条判断都能回到原文。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23a63a2c'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36' fill='%23f6eedb' font-family='serif'%3E纸%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/journey.css?v=mission2">
+  <link rel="stylesheet" href="assets/journey.css?v=mission4">
+  <link rel="stylesheet" href="assets/explore.css?v=mission4">
 </head>
 <body>
   <a class="j-skip" href="#mission">跳到推演</a>
@@ -21,7 +22,7 @@
       <nav class="j-nav" aria-label="本页目录">
         <a href="#mission"><span>01</span>推演</a>
         <a href="#sources"><span>02</span>依据</a>
-        <a href="#archive"><span>03</span>档案</a>
+        <a href="#explore"><span>03</span>资料</a>
       </nav>
     </div>
   </header>
@@ -40,7 +41,7 @@
             <a class="j-btn j-btn--primary" href="#mission">开始推演 <span aria-hidden="true">↓</span></a>
             <a class="j-btn" href="#sources">先看史料</a>
           </div>
-          <p class="j-hero__foot"><span>一条主线</span><i aria-hidden="true"></i><span>三处史料</span><i aria-hidden="true"></i><span>一分钟推演</span></p>
+          <p class="j-hero__foot"><span>一条主线</span><i aria-hidden="true"></i><span>三处史料</span><i aria-hidden="true"></i><span>六类资料</span></p>
         </div>
 
         <aside class="j-pass" aria-label="本次推演任务：把一纸文书从长安送到江州">
@@ -64,7 +65,7 @@
       <div class="j-wrap">
         <header class="j-sec-head j-sec-head--dark">
           <div>
-            <p class="j-eyebrow">01 / 驿路推演</p>
+            <p class="j-eyebrow">01 / 一道诏令的路程</p>
             <h2 id="missionTitle">只做三个决定</h2>
           </div>
           <p class="j-sec-head__copy">先确认凭据，再选去处，最后在每座驿站决定换不换马。<br>地图上的路线与里程取今地坐标和《元和郡县图志》的“八到”，是推演，不是唐代驿道实测图。</p>
@@ -173,39 +174,25 @@
       </div>
     </section>
 
-    <!-- 档案 -->
-    <section class="j-section j-archive" id="archive" aria-labelledby="archiveTitle">
+    <!-- 更多资料：在同一页内展开，不再跳去旧版页面 -->
+    <section class="j-section j-explore" id="explore" aria-labelledby="exploreTitle">
       <div class="j-wrap">
         <header class="j-sec-head j-sec-head--dark">
           <div>
-            <p class="j-eyebrow">03 / 继续查证</p>
-            <h2 id="archiveTitle">想再往下读？</h2>
+            <p class="j-eyebrow">03 / 更多读法</p>
+            <h2 id="exploreTitle">六类资料，点开再读</h2>
           </div>
-          <p class="j-sec-head__copy">主线只保留一条推演。<br>人物、官制、服色、长读和完整的引文索引，收在旧版资料库里。</p>
+          <p class="j-sec-head__copy">主线之外，还有六条路。<br>先选一类，资料就在这一页展开；每一处判断，仍能回到原文。</p>
         </header>
 
-        <div class="j-archive-grid">
-          <a class="j-archive-card j-archive-card--game" href="archive.html#courierGame">
-            <span class="j-archive-card__kicker">行动版游戏</span>
-            <h3>亲手跑完七程</h3>
-            <p>从长安到江州，八站横版闯关；跳过路障，收下驿印。</p>
-            <span class="j-archive-card__link">进入《一纸通关》 →</span>
-          </a>
-          <a class="j-archive-card" href="archive.html#career">
-            <span class="j-archive-card__kicker">人物与制度</span>
-            <h3>白居易的仕途</h3>
-            <p>十八个停靠点、二十个官名词条、七档服色，串起一个人的四十二年。</p>
-            <span class="j-archive-card__link">进入资料库 →</span>
-          </a>
-          <a class="j-archive-card" href="archive.html#evidence">
-            <span class="j-archive-card__kicker">史料与校勘</span>
-            <h3>把原文翻到底</h3>
-            <p>五则长读、六种古籍、十四篇选读，以及全部引文、卷次与按语。</p>
-            <span class="j-archive-card__link">打开完整资料库 →</span>
-          </a>
+        <div class="ex-layout">
+          <div class="ex-cats" id="exCats" role="group" aria-label="资料分类"></div>
+          <div class="ex-panel" id="exPanel" aria-live="polite">
+            <noscript><p class="ex-empty">请启用 JavaScript 查看可展开的六类资料。</p></noscript>
+          </div>
         </div>
 
-        <p class="j-archive__note">旧版资料库内容较多，适合带着问题去查，不必一次读完。<a href="archive.html">打开完整资料库</a></p>
+        <p class="ex-extra">想先动手跑一程？<a href="archive.html#courierGame" target="_blank" rel="noopener">去同站的《一纸通关》动作版 ↗</a></p>
       </div>
     </section>
   </main>
@@ -232,8 +219,9 @@
     </div>
   </dialog>
 
-  <script src="assets/data.js?v=mission2"></script>
-  <script src="assets/geo.js?v=mission2"></script>
-  <script src="assets/journey.js?v=mission2"></script>
+  <script src="assets/data.js?v=mission4"></script>
+  <script src="assets/geo.js?v=mission4"></script>
+  <script src="assets/journey.js?v=mission4"></script>
+  <script src="assets/explore.js?v=mission4"></script>
 </body>
 </html>
